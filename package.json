@@ -1,0 +1,8 @@
+{
+  "name": "cooltoolpool",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "node generate_config.js"
+  },
+  "dependencies": {}
+}
