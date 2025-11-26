@@ -1,17 +1,12 @@
 [
   {
-    "filename": "calculator.html",
-    "title": "Retro Calc",
-    "path": "tools/calculator.html"
-  },
-  {
-    "filename": "zen_mode.html",
-    "title": "Zen Breath",
-    "path": "tools/zen_mode.html"
-  },
-  {
     "filename": "box.html",
     "title": "Box Breathing",
     "path": "tools/wellness/box.html"
+  },
+  {
+    "filename": "fractions_sum.html",
+    "title": "Fractions Sum",
+    "path": "tools/fractions_sum.html"
   }
 ]

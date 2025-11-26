@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visual Fraction Summing Tool (Dark Mode)</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Nunito:wght@400;700&display=swap');
+
+        :root {
+            /* Dark Mode Palette */
+            --bg-color: #0f172a;      /* Dark Slate */
+            --card-bg: #1e293b;       /* Lighter Slate */
+            --text-color: #f1f5f9;    /* Off-white */
+            --text-muted: #94a3b8;
+            
+            --color-1: #3b82f6;       /* Blue */
+            --color-2: #f97316;       /* Orange */
+            
+            --input-bg: #334155;
+            --input-border: #475569;
+            
+            --stroke-color: #cbd5e1;  /* Light gray for SVG lines */
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding-bottom: 50px; /* Space for scrolling */
+        }
+
+        /* --- Controls --- */
+        .controls {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 1rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+            margin-top: 2rem;
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+            flex-wrap: wrap;
+            justify-content: center;
+            z-index: 10;
+            border: 1px solid #334155;
+            max-width: 90%;
+        }
+
+        .fraction-input {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.25rem;
+        }
+
+        /* Input Styling */
+        input {
+            width: 3.5rem;
+            height: 3rem;
+            text-align: center;
+            background-color: var(--input-bg);
+            border: 2px solid var(--input-border);
+            color: white;
+            border-radius: 0.5rem;
+            font-size: 1.5rem;
+            font-family: 'Fredoka', sans-serif;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--color-1);
+        }
+
+        .operator {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--text-muted);
+        }
+
+        /* Button Styling */
+        button {
+            background-color: var(--color-1);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.1s, background-color 0.2s, opacity 0.2s;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+
+        button:hover:not(:disabled) {
+            background-color: #2563eb;
+            transform: translateY(-2px);
+        }
+
+        button:active:not(:disabled) {
+            transform: translateY(1px);
+        }
+
+        button.secondary {
+            background-color: var(--input-bg);
+            color: var(--text-color);
+            border: 1px solid var(--input-border);
+        }
+        
+        button.secondary:hover {
+            background-color: #475569;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            filter: grayscale(1);
+        }
+
+        /* --- Narrative Text --- */
+        #narrative {
+            margin: 2rem 1rem;
+            font-size: 1.5rem;
+            text-align: center;
+            min-height: 4rem;
+            font-weight: 600;
+            color: var(--text-color);
+            max-width: 600px;
+            line-height: 1.4;
+        }
+
+        .highlight-blue { color: #60a5fa; } /* Lighter blue for dark mode */
+        .highlight-orange { color: #fb923c; } /* Lighter orange for dark mode */
+
+        /* --- Visualization Stage --- */
+        .stage {
+            display: flex;
+            gap: 2rem;
+            align-items: flex-start;
+            justify-content: center;
+            flex-wrap: wrap;
+            padding: 1rem;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        .fraction-box-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            position: relative;
+        }
+
+        .label {
+            font-size: 1.75rem;
+            font-family: 'Fredoka', sans-serif;
+            min-height: 2.5rem;
+            color: var(--text-color);
+        }
+
+        /* --- SVG Styles --- */
+        svg {
+            overflow: visible;
+            border-radius: 12px;
+            box-shadow: 0 10px 20px -3px rgba(0, 0, 0, 0.5);
+            /* Background is handled by a rect inside the SVG now to match theme */
+            transition: transform 0.5s ease;
+        }
+
+        /* The background rect inside SVG */
+        .svg-bg {
+            fill: var(--card-bg);
+            stroke: var(--input-border);
+            stroke-width: 4;
+        }
+
+        .grid-line {
+            stroke: var(--stroke-color);
+            stroke-width: 2;
+            stroke-linecap: round;
+        }
+
+        .ghost-line {
+            stroke: #f87171; /* Red/Pink for emphasis */
+            stroke-width: 3;
+            stroke-dasharray: 6, 6;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+
+        .fraction-part {
+            transition: all 0.8s ease-in-out;
+            stroke: none;
+        }
+
+        /* --- Math Display Area --- */
+        .math-area {
+            margin-top: 3rem;
+            font-size: 2.5rem;
+            font-family: 'Fredoka', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+            text-align: center;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .flying-part {
+            z-index: 100;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+        }
+
+        /* --- Mobile Responsiveness --- */
+        @media (max-width: 768px) {
+            .controls {
+                padding: 1rem;
+                gap: 1rem;
+                width: 90%;
+            }
+
+            .stage {
+                gap: 1rem;
+            }
+
+            /* On small mobile, wrap the inputs if needed, or keep them compact */
+            .fraction-input {
+                font-size: 1rem;
+            }
+
+            input {
+                width: 3rem;
+                height: 2.5rem;
+                font-size: 1.25rem;
+            }
+
+            /* Make visualizer SVGs slightly smaller on very small screens if necessary */
+            svg {
+                /* We keep logic size 200, but we can scale via CSS transform if needed, 
+                   but usually 200px fits on 320px width phones. */
+            }
+
+            .operator {
+                font-size: 1.5rem;
+            }
+            
+            #equals-sign {
+                display: none; /* Hide the big equals sign in the middle on mobile to save vertical space */
+            }
+            
+            /* Add some spacing between rows on mobile wrap */
+            .fraction-box-container {
+                margin-bottom: 2rem;
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="controls">
+        <div class="fraction-input">
+            <input type="number" id="num1" value="1" inputmode="numeric" min="1" max="9">
+            <div style="width: 100%; height: 2px; background: var(--text-muted);"></div>
+            <input type="number" id="den1" value="2" inputmode="numeric" min="1" max="10">
+        </div>
+        
+        <div class="operator">+</div>
+        
+        <div class="fraction-input">
+            <input type="number" id="num2" value="1" inputmode="numeric" min="1" max="9">
+            <div style="width: 100%; height: 2px; background: var(--text-muted);"></div>
+            <input type="number" id="den2" value="3" inputmode="numeric" min="1" max="10">
+        </div>
+
+        <div style="display: flex; gap: 1rem; margin-left: 1rem;">
+            <button id="btn-reset" class="secondary" onclick="reset()">Reset</button>
+            <button id="btn-next" onclick="nextStep()">Start Visualization</button>
+        </div>
+    </div>
+
+    <div id="narrative">Enter two fractions and click Start!</div>
+
+    <div class="stage">
+        <div class="fraction-box-container" id="container1">
+            <div class="label" id="label1"></div>
+            <svg id="svg1" width="200" height="200" viewBox="0 0 200 200"></svg>
+        </div>
+
+        <div class="operator" style="align-self: center; font-size: 3rem;">+</div>
+
+        <div class="fraction-box-container" id="container2">
+            <div class="label" id="label2"></div>
+            <svg id="svg2" width="200" height="200" viewBox="0 0 200 200"></svg>
+        </div>
+
+        <div class="operator" id="equals-sign" style="align-self: center; font-size: 3rem; opacity: 0;">=</div>
+
+        <div class="fraction-box-container" id="container3" style="opacity: 0;">
+            <div class="label" id="label3">?</div>
+            <svg id="svg3" width="200" height="200" viewBox="0 0 200 200"></svg>
+        </div>
+    </div>
+
+    <div class="math-area" id="math-area">
+        </div>
+
+<script>
+    // State
+    let step = 0;
+    let n1, d1, n2, d2;
+    const svgSize = 200;
+
+    // DOM Elements
+    const elNarrative = document.getElementById('narrative');
+    const btnNext = document.getElementById('btn-next');
+    const svg1 = document.getElementById('svg1');
+    const svg2 = document.getElementById('svg2');
+    const svg3 = document.getElementById('svg3');
+    const container3 = document.getElementById('container3');
+    const equalsSign = document.getElementById('equals-sign');
+    const label1 = document.getElementById('label1');
+    const label2 = document.getElementById('label2');
+    const label3 = document.getElementById('label3');
+    const mathArea = document.getElementById('math-area');
+
+    function reset() {
+        step = 0;
+        step0_Init();
+        btnNext.textContent = "Start Visualization";
+        btnNext.disabled = false;
+        container3.style.opacity = '0';
+        equalsSign.style.opacity = '0';
+        mathArea.classList.remove('visible');
+    }
+
+    function nextStep() {
+        step++;
+        if (step === 1) step1_DrawInitial();
+        else if (step === 2) step2_TheGrid();
+        else if (step === 3) step3_UpdateNumbers();
+        else if (step === 4) step4_Sum();
+        
+        if (step >= 4) {
+            btnNext.textContent = "Done!";
+            btnNext.disabled = true;
+        } else {
+            btnNext.textContent = "Next Step";
+        }
+    }
+
+    // --- Drawing Helpers ---
+
+    function clearSvg(svg) {
+        while (svg.firstChild) {
+            svg.removeChild(svg.firstChild);
+        }
+        // Add border rect (Background)
+        const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+        rect.setAttribute("x", 0);
+        rect.setAttribute("y", 0);
+        rect.setAttribute("width", svgSize);
+        rect.setAttribute("height", svgSize);
+        // We use a CSS class now so it respects Dark Mode
+        rect.setAttribute("class", "svg-bg"); 
+        svg.appendChild(rect);
+    }
+
+    function createRect(x, y, w, h, color, id) {
+        const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+        rect.setAttribute("x", x);
+        rect.setAttribute("y", y);
+        rect.setAttribute("width", w);
+        rect.setAttribute("height", h);
+        rect.setAttribute("fill", color);
+        rect.setAttribute("stroke", "var(--card-bg)"); // Stroke matches bg to create "gap" look
+        rect.setAttribute("stroke-width", "1");
+        rect.setAttribute("class", "fraction-part");
+        if(id) rect.setAttribute("id", id);
+        return rect;
+    }
+
+    function createLine(x1, y1, x2, y2, isGhost = false) {
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        line.setAttribute("x1", x1);
+        line.setAttribute("y1", y1);
+        line.setAttribute("x2", x2);
+        line.setAttribute("y2", y2);
+        line.setAttribute("class", isGhost ? "ghost-line" : "grid-line");
+        return line;
+    }
+
+    // --- Steps ---
+
+    function step0_Init() {
+        // Read inputs
+        n1 = parseInt(document.getElementById('num1').value);
+        d1 = parseInt(document.getElementById('den1').value);
+        n2 = parseInt(document.getElementById('num2').value);
+        d2 = parseInt(document.getElementById('den2').value);
+
+        elNarrative.innerHTML = `Let's add <span class="highlight-blue">${n1}/${d1}</span> and <span class="highlight-orange">${n2}/${d2}</span>.`;
+        
+        clearSvg(svg1);
+        clearSvg(svg2);
+        clearSvg(svg3);
+
+        label1.innerText = `${n1}/${d1}`;
+        label2.innerText = `${n2}/${d2}`;
+        label3.innerText = "?";
+    }
+
+    function step1_DrawInitial() {
+        elNarrative.innerHTML = "First, we represent them. <br>Left is cut <b>Vertically</b>. Right is cut <b>Horizontally</b>.";
+
+        // Draw Fraction 1 (Vertical Cuts)
+        const w1 = svgSize / d1;
+        // Draw colored parts
+        for(let i=0; i<n1; i++) {
+            svg1.appendChild(createRect(i*w1, 0, w1, svgSize, "var(--color-1)"));
+        }
+        // Draw lines
+        for(let i=1; i<d1; i++) {
+            svg1.appendChild(createLine(i*w1, 0, i*w1, svgSize));
+        }
+
+        // Draw Fraction 2 (Horizontal Cuts)
+        const h2 = svgSize / d2;
+        // Draw colored parts
+        for(let i=0; i<n2; i++) {
+            svg2.appendChild(createRect(0, i*h2, svgSize, h2, "var(--color-2)"));
+        }
+        // Draw lines
+        for(let i=1; i<d2; i++) {
+            svg2.appendChild(createLine(0, i*h2, svgSize, i*h2));
+        }
+    }
+
+    function step2_TheGrid() {
+        elNarrative.innerHTML = "We can't add different shapes! <br>Let's make a <b>Grid</b> by swapping the cut lines.";
+
+        // Add Horizontal Ghost lines to SVG1 (derived from d2)
+        const h2 = svgSize / d2;
+        for(let i=1; i<d2; i++) {
+            const line = createLine(0, i*h2, svgSize, i*h2, true);
+            svg1.appendChild(line);
+            // Animate opacity
+            setTimeout(() => line.style.opacity = "1", i * 200);
+        }
+
+        // Add Vertical Ghost lines to SVG2 (derived from d1)
+        const w1 = svgSize / d1;
+        for(let i=1; i<d1; i++) {
+            const line = createLine(i*w1, 0, i*w1, svgSize, true);
+            svg2.appendChild(line);
+            // Animate opacity
+            setTimeout(() => line.style.opacity = "1", 800 + (i * 200));
+        }
+
+        // Re-render the rects as small grid squares for easier counting later
+        setTimeout(() => {
+            replaceWithGrid(svg1, n1, d1, d2, "vertical", "var(--color-1)", "p1");
+            replaceWithGrid(svg2, n2, d2, d1, "horizontal", "var(--color-2)", "p2");
+        }, 2000);
+    }
+
+    function replaceWithGrid(svg, num, mainDenom, otherDenom, type, color, idPrefix) {
+        // Clear and redraw as grid cells
+        clearSvg(svg);
+        const cellW = svgSize / (type === 'vertical' ? mainDenom : otherDenom);
+        const cellH = svgSize / (type === 'vertical' ? otherDenom : mainDenom);
+
+        // Grid lines
+        // Verticals
+        const vCols = (type === 'vertical' ? mainDenom : otherDenom);
+        for(let i=1; i<vCols; i++) svg.appendChild(createLine(i*cellW, 0, i*cellW, svgSize));
+        // Horizontals
+        const hRows = (type === 'vertical' ? otherDenom : mainDenom);
+        for(let i=1; i<hRows; i++) svg.appendChild(createLine(0, i*cellH, svgSize, i*cellH));
+
+        // Filled Cells
+        let count = 0;
+        if (type === 'vertical') {
+            // Fill columns
+            for(let c=0; c<num; c++) {
+                for(let r=0; r<otherDenom; r++) {
+                    const rect = createRect(c*cellW, r*cellH, cellW, cellH, color, `${idPrefix}-${count}`);
+                    svg.appendChild(rect);
+                    count++;
+                }
+            }
+        } else {
+            // Fill rows
+            for(let r=0; r<num; r++) {
+                for(let c=0; c<otherDenom; c++) {
+                    const rect = createRect(c*cellW, r*cellH, cellW, cellH, color, `${idPrefix}-${count}`);
+                    svg.appendChild(rect);
+                    count++;
+                }
+            }
+        }
+    }
+
+    function step3_UpdateNumbers() {
+        const commonDenom = d1 * d2;
+        const newN1 = n1 * d2;
+        const newN2 = n2 * d1;
+
+        elNarrative.innerHTML = `Now both boxes have <b>${commonDenom}</b> pieces. <br>Count the shaded ones!`;
+
+        label1.innerHTML = `<span class="highlight-blue">${newN1}</span>/${commonDenom}`;
+        label2.innerHTML = `<span class="highlight-orange">${newN2}</span>/${commonDenom}`;
+
+        // Pulse animation
+        label1.style.transform = "scale(1.5)";
+        setTimeout(() => label1.style.transform = "scale(1)", 300);
+        setTimeout(() => {
+            label2.style.transform = "scale(1.5)";
+            setTimeout(() => label2.style.transform = "scale(1)", 300);
+        }, 500);
+    }
+
+    function step4_Sum() {
+        const commonDenom = d1 * d2;
+        const newN1 = n1 * d2;
+        const newN2 = n2 * d1;
+        const total = newN1 + newN2;
+
+        elNarrative.innerHTML = `Combine them! <span class="highlight-blue">${newN1}</span> + <span class="highlight-orange">${newN2}</span> = <b>${total}</b> pieces.`;
+
+        container3.style.opacity = '1';
+        equalsSign.style.opacity = '1';
+        label3.innerText = `${total}/${commonDenom}`;
+
+        // Setup Result Grid
+        clearSvg(svg3);
+        
+        const gridW = svgSize / d1;
+        const gridH = svgSize / d2;
+
+        // Draw grid lines on result
+        for(let i=1; i<d1; i++) svg3.appendChild(createLine(i*gridW, 0, i*gridW, svgSize));
+        for(let i=1; i<d2; i++) svg3.appendChild(createLine(0, i*gridH, svgSize, i*gridH));
+
+        // ANIMATION: Move pieces
+        let targetIdx = 0;
+
+        // Move Blue Pieces
+        for(let i=0; i<newN1; i++) {
+            animatePiece(`p1-${i}`, targetIdx, gridW, gridH, d1);
+            targetIdx++;
+        }
+
+        // Move Orange Pieces
+        setTimeout(() => {
+            for(let i=0; i<newN2; i++) {
+                animatePiece(`p2-${i}`, targetIdx, gridW, gridH, d1);
+                targetIdx++;
+            }
+        }, 1000);
+
+        // Show Math
+        setTimeout(() => {
+            mathArea.innerHTML = `${newN1}/${commonDenom} + ${newN2}/${commonDenom} = <strong>${total}/${commonDenom}</strong>`;
+            mathArea.classList.add('visible');
+        }, 2500);
+    }
+
+    function animatePiece(id, targetIndex, w, h, cols) {
+        const el = document.getElementById(id);
+        if(!el) return;
+
+        const targetRow = Math.floor(targetIndex / cols);
+        const targetCol = targetIndex % cols;
+        
+        const targetX = targetCol * w;
+        const targetY = targetRow * h;
+
+        // Get absolute positions for flight
+        const rect1 = el.getBoundingClientRect();
+        const rect3 = svg3.getBoundingClientRect();
+
+        // Create a clone for flying (DIV)
+        const flyerDiv = document.createElement('div');
+        flyerDiv.style.position = 'fixed';
+        flyerDiv.style.left = rect1.left + 'px';
+        flyerDiv.style.top = rect1.top + 'px';
+        flyerDiv.style.width = rect1.width + 'px';
+        flyerDiv.style.height = rect1.height + 'px';
+        flyerDiv.style.backgroundColor = el.getAttribute('fill');
+        flyerDiv.style.zIndex = 1000;
+        flyerDiv.style.transition = 'all 1s ease-in-out';
+        // Add a small white border to separate pieces visually during flight
+        flyerDiv.style.border = "1px solid rgba(255,255,255,0.3)";
+        flyerDiv.className = 'flying-part';
+
+        document.body.appendChild(flyerDiv);
+
+        // Hide original
+        el.style.opacity = 0;
+
+        // Animate
+        setTimeout(() => {
+            flyerDiv.style.left = (rect3.left + targetX) + 'px';
+            flyerDiv.style.top = (rect3.top + targetY) + 'px';
+            flyerDiv.style.width = w + 'px';
+            flyerDiv.style.height = h + 'px';
+        }, 50);
+
+        // Land
+        setTimeout(() => {
+            flyerDiv.remove();
+            const landed = createRect(targetX, targetY, w, h, el.getAttribute('fill'));
+            svg3.appendChild(landed);
+        }, 1050);
+    }
+
+    // Init on load
+    step0_Init();
+
+</script>
+</body>
+</html>
