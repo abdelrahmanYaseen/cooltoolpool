@@ -1,30 +1,4 @@
 <!DOCTYPE html>
-<html>
-<head>
-    <title>Retro Calc</title>
-    <style>
-        body { background: #222; color: lime; display: flex; justify-content: center; align-items: center; height: 100vh; font-family: monospace; }
-        .calc { border: 2px solid lime; padding: 20px; border-radius: 10px; box-shadow: 0 0 20px lime; }
-        input { width: 100%; margin-bottom: 10px; background: black; color: lime; border: 1px solid lime; padding: 10px; font-size: 1.2em; }
-        button { width: 45px; height: 45px; margin: 2px; background: #000; color: lime; border: 1px solid lime; cursor: pointer; }
-        button:hover { background: lime; color: black; }
-    </style>
-</head>
-<body>
-    <div class="calc">
-        <input type="text" id="display" readonly>
-        <br>
-        <button onclick="a('1')">1</button> <button onclick="a('2')">2</button> <button onclick="a('3')">3</button> <button onclick="op('+')">+</button><br>
-        <button onclick="a('4')">4</button> <button onclick="a('5')">5</button> <button onclick="a('6')">6</button> <button onclick="op('-')">-</button><br>
-        <button onclick="a('7')">7</button> <button onclick="a('8')">8</button> <button onclick="a('9')">9</button> <button onclick="op('*')">*</button><br>
-        <button onclick="c()">C</button> <button onclick="a('0')">0</button> <button onclick="eq()">=</button> <button onclick="op('/')">/</button>
-    </div>
-    <script>
-        let d = document.getElementById('display');
-        function a(v) { d.value += v; }
-        function op(v) { d.value += ' ' + v + ' '; }
-        function c() { d.value = ''; }
-        function eq() { try { d.value = eval(d.value); } catch { d.value = 'Err'; } }
-    </script>
-</body>
-</html>
+<html><head><title>Retro Calc</title>
+<style>body{background:#222;color:lime;display:flex;justify-content:center;align-items:center;height:100vh;font-family:monospace}.calc{border:2px solid lime;padding:20px;border-radius:10px}button{width:50px;height:50px;margin:5px;cursor:pointer;background:black;color:lime;border:1px solid lime;}</style>
+</head><body><div class="calc"><h1>CALC</h1><button>1</button><button>2</button><button>3</button><button>+</button></div></body></html>

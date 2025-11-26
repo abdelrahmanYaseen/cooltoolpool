@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Box Breathing Flow</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a; /* Slate 900 */
+            color: #e2e8f0;
+            overflow: hidden; /* Prevent scrolling */
+            touch-action: none; /* Prevent zoom on mobile */
+        }
+
+        #app-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: background-color 0.3s ease;
+        }
+
+        /* Subtle pulsing background overlay */
+        #pulse-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            background: radial-gradient(circle at center, rgba(56, 189, 248, 0.1) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.1s ease-out;
+            z-index: 0;
+        }
+
+        canvas {
+            z-index: 10;
+        }
+
+        .controls {
+            position: absolute;
+            bottom: 40px;
+            z-index: 20;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(8px);
+            padding: 20px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        /* Hide controls when active if desired, but for now we keep them accessible */
+        .controls.dimmed {
+            opacity: 0.3;
+        }
+        .controls.dimmed:hover {
+            opacity: 1;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 200px;
+            height: 6px;
+            background: #334155;
+            border-radius: 3px;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #38bdf8;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        .btn {
+            background: #38bdf8;
+            color: #0f172a;
+            padding: 10px 32px;
+            border-radius: 999px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-size: 0.9rem;
+        }
+
+        .btn:hover {
+            background: #7dd3fc;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(56, 189, 248, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid #334155;
+            color: #94a3b8;
+        }
+        
+        .btn-secondary:hover {
+            border-color: #94a3b8;
+            color: #f1f5f9;
+            background: rgba(255,255,255,0.05);
+        }
+
+        .label-text {
+            font-size: 0.85rem;
+            color: #94a3b8;
+            margin-bottom: 4px;
+        }
+        
+        .value-display {
+            font-family: monospace;
+            font-size: 1.1rem;
+            color: #38bdf8;
+            font-weight: bold;
+        }
+
+    </style>
+</head>
+<body>
+
+<div id="app-container">
+    <div id="pulse-overlay"></div>
+    
+    <canvas id="canvas"></canvas>
+
+    <div class="controls" id="controls">
+        <div class="flex flex-col items-center w-full">
+            <span class="label-text">SECONDS PER SIDE</span>
+            <div class="flex items-center gap-4">
+                <button id="btn-minus" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white hover:bg-slate-700 flex items-center justify-center transition">-</button>
+                <span id="duration-display" class="value-display">4</span>
+                <button id="btn-plus" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white hover:bg-slate-700 flex items-center justify-center transition">+</button>
+            </div>
+            <!-- Hidden range for internal logic or finer control if needed later -->
+            <input type="range" id="duration-slider" min="2" max="10" value="4" step="1" class="hidden">
+        </div>
+
+        <div class="flex gap-3 mt-2">
+            <button id="btn-toggle" class="btn">Start</button>
+            <button id="btn-reset" class="btn btn-secondary">Reset</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    /**
+     * Configuration and State
+     */
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const pulseOverlay = document.getElementById('pulse-overlay');
+    const btnToggle = document.getElementById('btn-toggle');
+    const btnReset = document.getElementById('btn-reset');
+    const btnMinus = document.getElementById('btn-minus');
+    const btnPlus = document.getElementById('btn-plus');
+    const durationDisplay = document.getElementById('duration-display');
+    const controlsDiv = document.getElementById('controls');
+
+    // Breathing Phases: [Label, dx, dy] (Directions: Up, Right, Down, Left)
+    // 0: Inhale (Up) -> Start Bottom Left, go Up
+    // 1: Hold (Right) -> Top Left, go Right
+    // 2: Exhale (Down) -> Top Right, go Down
+    // 3: Hold (Left) -> Bottom Right, go Left
+    
+    // Actually, let's map coordinates explicitly relative to box center.
+    // Box dimensions will be dynamic based on screen size.
+
+    const PHASES = [
+        { label: "INHALE", action: 'up' },
+        { label: "HOLD", action: 'right' },
+        { label: "EXHALE", action: 'down' },
+        { label: "HOLD", action: 'left' }
+    ];
+
+    let state = {
+        isRunning: false,
+        duration: 4, // Seconds per side
+        phaseIndex: 0, // 0 to 3
+        phaseStartTime: 0,
+        elapsedInPhase: 0,
+        lastTickInteger: -1, // To track the "second" ticks
+        boxSize: 200,
+        centerX: 0,
+        centerY: 0,
+        nudgeIntensity: 0, // 0 to 1, decays over time
+        bgFlashIntensity: 0 // 0 to 1, decays
+    };
+
+    let animationFrameId;
+
+    /**
+     * Initialization & Resize
+     */
+    function resize() {
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = window.innerWidth * dpr;
+        canvas.height = window.innerHeight * dpr;
+        ctx.scale(dpr, dpr);
+        canvas.style.width = window.innerWidth + 'px';
+        canvas.style.height = window.innerHeight + 'px';
+
+        state.centerX = window.innerWidth / 2;
+        state.centerY = window.innerHeight / 2;
+        
+        // Responsive box size
+        const minDim = Math.min(window.innerWidth, window.innerHeight);
+        state.boxSize = Math.min(300, minDim * 0.7);
+        
+        // Redraw immediately if paused
+        if (!state.isRunning) {
+            draw(0);
+        }
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+
+    /**
+     * Logic
+     */
+
+    function updateDuration(change) {
+        let newDur = state.duration + change;
+        if (newDur < 2) newDur = 2;
+        if (newDur > 10) newDur = 10; // Cap at 10s for sanity
+        state.duration = newDur;
+        durationDisplay.textContent = state.duration;
+        reset(); // Resetting prevents jumpy math mid-animation
+    }
+
+    function togglePlay() {
+        if (state.isRunning) {
+            pause();
+        } else {
+            start();
+        }
+    }
+
+    function start() {
+        state.isRunning = true;
+        state.phaseStartTime = performance.now() - (state.elapsedInPhase * 1000);
+        btnToggle.textContent = "Pause";
+        controlsDiv.classList.add('dimmed');
+        loop();
+    }
+
+    function pause() {
+        state.isRunning = false;
+        btnToggle.textContent = "Resume";
+        controlsDiv.classList.remove('dimmed');
+        cancelAnimationFrame(animationFrameId);
+    }
+
+    function reset() {
+        pause();
+        state.phaseIndex = 0;
+        state.elapsedInPhase = 0;
+        state.lastTickInteger = -1;
+        state.nudgeIntensity = 0;
+        state.bgFlashIntensity = 0;
+        btnToggle.textContent = "Start";
+        draw(0); // Draw initial state
+    }
+
+    /**
+     * The Tick
+     */
+    function triggerTick() {
+        // Visual nudge
+        state.nudgeIntensity = 1.0; 
+        
+        // Background flash
+        state.bgFlashIntensity = 1.0;
+        
+        // Haptic (if supported on mobile)
+        if (navigator.vibrate) {
+            navigator.vibrate(5); // Very short blip
+        }
+    }
+
+    /**
+     * Animation Loop
+     */
+    function loop(timestamp) {
+        if (!state.isRunning) return;
+
+        // Calculate time
+        if (!state.phaseStartTime) state.phaseStartTime = timestamp;
+        const totalElapsed = (timestamp - state.phaseStartTime) / 1000; // seconds
+        
+        // Phase Logic
+        if (totalElapsed >= state.duration) {
+            // Phase Complete
+            state.phaseIndex = (state.phaseIndex + 1) % 4;
+            state.phaseStartTime = timestamp;
+            state.elapsedInPhase = 0;
+            state.lastTickInteger = -1;
+            
+            // Stronger tick on corner turn
+            triggerTick();
+        } else {
+            state.elapsedInPhase = totalElapsed;
+            
+            // Check for second tick
+            const currentInt = Math.floor(state.elapsedInPhase);
+            if (currentInt > state.lastTickInteger && currentInt > 0) {
+                triggerTick();
+                state.lastTickInteger = currentInt;
+            }
+        }
+
+        // Decay effects
+        state.nudgeIntensity *= 0.92; // Fast decay
+        state.bgFlashIntensity *= 0.95;
+
+        // Apply background flash to DOM
+        pulseOverlay.style.opacity = (state.bgFlashIntensity * 0.3).toFixed(2);
+
+        draw(timestamp);
+        animationFrameId = requestAnimationFrame(loop);
+    }
+
+    /**
+     * Drawing
+     */
+    function draw(timestamp) {
+        // Clear
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        ctx.clearRect(0, 0, w, h);
+
+        const s = state.boxSize;
+        const hs = s / 2; // Half size
+        const cx = state.centerX;
+        const cy = state.centerY;
+
+        // Define corners based on center
+        // Inhale (0): Bottom-Left -> Top-Left
+        // Hold (1): Top-Left -> Top-Right
+        // Exhale (2): Top-Right -> Bottom-Right
+        // Hold (3): Bottom-Right -> Bottom-Left
+        
+        const bl = { x: cx - hs, y: cy + hs };
+        const tl = { x: cx - hs, y: cy - hs };
+        const tr = { x: cx + hs, y: cy - hs };
+        const br = { x: cx + hs, y: cy + hs };
+
+        // Draw Base Box (The Track)
+        ctx.beginPath();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.1)'; // faint blue
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.moveTo(bl.x, bl.y);
+        ctx.lineTo(tl.x, tl.y);
+        ctx.lineTo(tr.x, tr.y);
+        ctx.lineTo(br.x, br.y);
+        ctx.closePath();
+        ctx.stroke();
+
+        // --- Breathing Circle Logic ---
+        let breatheRadius = 0;
+        const minR = s * 0.15; // ~15% of box size
+        const maxR = s * 0.45; // ~45% of box size (almost full)
+        const prog = Math.min(1, Math.max(0, state.elapsedInPhase / state.duration));
+
+        switch(state.phaseIndex) {
+            case 0: // Inhale (Grow)
+                breatheRadius = minR + (maxR - minR) * prog;
+                break;
+            case 1: // Hold (Full)
+                breatheRadius = maxR;
+                break;
+            case 2: // Exhale (Shrink)
+                breatheRadius = maxR - (maxR - minR) * prog;
+                break;
+            case 3: // Hold (Empty)
+                breatheRadius = minR;
+                break;
+        }
+
+        // Add the rhythmic nudge to the circle too
+        breatheRadius += state.nudgeIntensity * 5;
+
+        // Draw the breathing circle
+        ctx.beginPath();
+        // Soft blue fill
+        ctx.fillStyle = `rgba(56, 189, 248, ${0.1 + state.nudgeIntensity * 0.1})`; 
+        ctx.arc(cx, cy, breatheRadius, 0, Math.PI * 2);
+        ctx.fill();
+        
+        // Subtle ring outline
+        ctx.beginPath();
+        ctx.strokeStyle = `rgba(56, 189, 248, ${0.3 + state.nudgeIntensity * 0.3})`;
+        ctx.lineWidth = 2;
+        ctx.arc(cx, cy, breatheRadius, 0, Math.PI * 2);
+        ctx.stroke();
+        // ------------------------------
+
+        // Calculate current "Head" position
+        let startPt, endPt;
+        const p = state.elapsedInPhase / state.duration; // 0 to 1 progress
+        
+        // Easing for the "Head" movement
+        // We want it linear generally, but the "nudge" effect is handled by the dot size/glow, 
+        // not necessarily position velocity, to keep breathing steady.
+        // However, a tiny elastic bounce at the tick feels nice.
+        
+        let t = p;
+
+        switch(state.phaseIndex) {
+            case 0: // Up (Inhale)
+                startPt = bl; endPt = tl;
+                break;
+            case 1: // Right (Hold)
+                startPt = tl; endPt = tr;
+                break;
+            case 2: // Down (Exhale)
+                startPt = tr; endPt = br;
+                break;
+            case 3: // Left (Hold)
+                startPt = br; endPt = bl;
+                break;
+        }
+
+        const currentX = startPt.x + (endPt.x - startPt.x) * t;
+        const currentY = startPt.y + (endPt.y - startPt.y) * t;
+
+        // Draw Completed Path (Gradient Line)
+        // This is complex to draw perfectly continuous around corners without complex state,
+        // so we'll draw the current side bright, and past sides dimmed.
+        
+        // Function to draw a side
+        const drawSide = (p1, p2, opacity) => {
+            ctx.beginPath();
+            ctx.strokeStyle = `rgba(56, 189, 248, ${opacity})`;
+            ctx.lineWidth = 4;
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.stroke();
+        };
+
+        // Draw previous finished sides fully lit? Or fading? 
+        // Let's draw the "snake" tail.
+        // Actually, cleaner UI: The whole box is dim. The current segment is being drawn.
+        // The "Head" leaves a trail that fades.
+
+        // Draw current segment progress
+        ctx.beginPath();
+        ctx.strokeStyle = '#38bdf8'; // Sky 400
+        ctx.lineWidth = 6 + (state.nudgeIntensity * 4); // Pulse width
+        ctx.shadowBlur = 15 + (state.nudgeIntensity * 10);
+        ctx.shadowColor = '#0ea5e9';
+        ctx.moveTo(startPt.x, startPt.y);
+        ctx.lineTo(currentX, currentY);
+        ctx.stroke();
+        
+        // Reset shadow
+        ctx.shadowBlur = 0;
+
+        // Draw the Head (The Ball)
+        ctx.beginPath();
+        ctx.fillStyle = '#fff';
+        const baseRadius = 6;
+        const pulseRadius = state.nudgeIntensity * 6; // Expands by 6px on tick
+        const r = baseRadius + pulseRadius;
+        
+        ctx.arc(currentX, currentY, r, 0, Math.PI * 2);
+        ctx.fill();
+        
+        // Glow for head
+        ctx.beginPath();
+        ctx.fillStyle = `rgba(56, 189, 248, ${0.4 + state.nudgeIntensity * 0.4})`;
+        ctx.arc(currentX, currentY, r * 2.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Draw Text Center
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        
+        // Label (Inhale/Exhale)
+        ctx.font = `600 ${Math.min(32, state.boxSize / 6)}px Inter`;
+        ctx.fillStyle = '#f1f5f9';
+        // Add a slight scaling to text on phase change
+        let textScale = 1;
+        if (state.elapsedInPhase < 0.2) {
+             // Pop in effect
+             textScale = 0.9 + (state.elapsedInPhase * 0.5); 
+        }
+        
+        ctx.save();
+        ctx.translate(cx, cy - 10);
+        ctx.scale(textScale, textScale);
+        ctx.fillText(PHASES[state.phaseIndex].label, 0, 0);
+        ctx.restore();
+
+        // Timer Text
+        ctx.font = `300 ${Math.min(16, state.boxSize / 10)}px Inter`;
+        ctx.fillStyle = '#94a3b8';
+        const timeLeft = Math.ceil(state.duration - state.elapsedInPhase);
+        // Don't show 0, show duration just before switch
+        const displayTime = timeLeft === 0 ? state.duration : timeLeft; 
+        ctx.fillText(`${displayTime}s`, cx, cy + 25);
+        
+        // Draw little "tick" markers on the current side
+        // If duration is 4, we want marks at 25%, 50%, 75%
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
+        for(let i=1; i < state.duration; i++) {
+            const ratio = i / state.duration;
+            const mx = startPt.x + (endPt.x - startPt.x) * ratio;
+            const my = startPt.y + (endPt.y - startPt.y) * ratio;
+            
+            // Don't draw if the head has passed it
+            if (ratio > p) {
+                ctx.beginPath();
+                ctx.arc(mx, my, 2, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+    }
+
+    /**
+     * Event Listeners
+     */
+    btnToggle.addEventListener('click', togglePlay);
+    btnReset.addEventListener('click', reset);
+    
+    btnMinus.addEventListener('click', () => updateDuration(-1));
+    btnPlus.addEventListener('click', () => updateDuration(1));
+
+    // Initial Draw
+    reset();
+
+</script>
+</body>
+</html>

@@ -1,59 +1,50 @@
 document.addEventListener("DOMContentLoaded", () => {
-    const grid = document.getElementById('grid-container');
+    const grid = document.getElementById('grid');
 
-    // Check for File Protocol immediately
+    // 1. Safety Check: Are we on file://?
     if (window.location.protocol === 'file:') {
         grid.innerHTML = `
-            <div class="loading error-box">
-                <strong>⚠️ SECURITY BLOCK</strong><br><br>
-                Browsers block 'file://' access for security.<br>
-                You cannot just double-click index.html.<br><br>
-                <strong>The Fix:</strong><br>
-                1. Open terminal in 'public' folder<br>
-                2. Run: <code>python -m http.server</code><br>
-                3. Go to: <a href="http://localhost:8000">http://localhost:8000</a>
+            <div class="message error">
+                <h2>⚠️ Local Security Block</h2>
+                <p>Browsers block 'file://' access. You must run a local server.</p>
+                <p>Run this in your terminal:</p>
+                <p class="code">python -m http.server</p>
+                <p>Then go to <a href="http://localhost:8000">http://localhost:8000</a></p>
             </div>
         `;
         return;
     }
 
-    // Fetch Tools
+    // 2. Fetch the tools list
+    // We add ?t=Date to stop the browser from caching an old list
     fetch('tools.json?t=' + Date.now())
-        .then(response => {
-            if (!response.ok) throw new Error("Config not found");
-            return response.json();
+        .then(res => {
+            if (!res.ok) throw new Error("Could not find tools.json");
+            return res.json();
         })
         .then(tools => {
-            grid.innerHTML = ''; 
-            
+            grid.innerHTML = ''; // Clear loading message
+
             if (tools.length === 0) {
-                grid.innerHTML = '<div class="loading">POOL IS EMPTY.<br>Drop .html files in /public/tools</div>';
+                grid.innerHTML = '<div class="message">No tools found. Drop HTML files in public/tools/</div>';
                 return;
             }
 
-            tools.forEach((tool, index) => {
-                const card = document.createElement('a');
-                card.className = 'tool-card';
-                card.href = tool.path;
-                
-                // Staggered fade in
-                card.style.opacity = '0'; 
-                card.style.animation = `fadeIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards ${index * 0.1}s`;
-                
-                const title = document.createElement('h2');
-                title.textContent = tool.title;
-                
-                card.appendChild(title);
-                grid.appendChild(card);
+            tools.forEach(tool => {
+                const a = document.createElement('a');
+                a.className = 'card';
+                a.href = tool.path; 
+                a.innerText = tool.title;
+                grid.appendChild(a);
             });
         })
         .catch(err => {
             console.error(err);
             grid.innerHTML = `
-                <div class="loading error-box">
-                    <strong>SYSTEM ERROR</strong><br>
-                    Could not load tools.<br>
-                    <span class="error-code">${err.message}</span>
+                <div class="message error">
+                    <h3>System Error</h3>
+                    <p>${err.message}</p>
+                    <p>Did you run the setup script?</p>
                 </div>
             `;
         });

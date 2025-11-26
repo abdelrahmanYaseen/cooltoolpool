@@ -5,30 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CoolToolPool</title>
     <link rel="stylesheet" href="style.css">
-    <!-- Preload font for sleekness -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;800&display=swap" rel="stylesheet">
 </head>
 <body>
-    <!-- 2D Dynamic Animated Background -->
-    <div class="bg-gradient"></div>
-    <div class="bg-shapes">
-        <div class="shape shape-1"></div>
-        <div class="shape shape-2"></div>
-        <div class="shape shape-3"></div>
+    <div class="header">
+        <h1 class="logo">cooltoolpool<span>.</span></h1>
+        <p class="subtitle">The local & cloud collection.</p>
     </div>
-    
-    <main>
-        <div class="header-container">
-            <h1 class="logo">cooltoolpool<span class="dot">.</span>app</h1>
-            <p class="subtitle">The collection.</p>
-        </div>
 
-        <div id="grid-container" class="tool-grid">
-            <div class="loading">Loading Tools...</div>
-        </div>
-    </main>
+    <div id="grid" class="grid-container">
+        <div class="message">Loading tools...</div>
+    </div>
 
     <script src="script.js"></script>
 </body>

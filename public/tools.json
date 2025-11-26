@@ -8,5 +8,10 @@
     "filename": "zen_mode.html",
     "title": "Zen Breath",
     "path": "tools/zen_mode.html"
+  },
+  {
+    "filename": "box.html",
+    "title": "Box Breathing",
+    "path": "tools/wellness/box.html"
   }
 ]
