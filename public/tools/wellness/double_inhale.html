@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Physiological Sigh - Stress Relief</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #020617; /* Slate 950 */
+            color: #e2e8f0;
+            margin: 0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Fullscreen Visualizer */
+        #visualizer-container {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        canvas {
+            z-index: 10;
+            display: block;
+        }
+
+        /* Subtle Background Pulse */
+        .bg-glow {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 150vw;
+            height: 150vh;
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.08) 0%, transparent 60%);
+            z-index: 1;
+            pointer-events: none;
+            animation: pulse-bg 8s infinite alternate;
+        }
+
+        @keyframes pulse-bg {
+            0% { transform: translate(-50%, -50%) scale(1); opacity: 0.5; }
+            100% { transform: translate(-50%, -50%) scale(1.1); opacity: 0.8; }
+        }
+
+        /* UI Controls */
+        .ui-layer {
+            position: absolute;
+            bottom: 8%;
+            z-index: 20;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            pointer-events: none; /* Let clicks pass through to canvas if needed, but buttons need events */
+        }
+
+        .btn {
+            pointer-events: auto;
+            background: rgba(15, 23, 42, 0.6);
+            color: #38bdf8;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            padding: 16px 48px;
+            border-radius: 9999px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            backdrop-filter: blur(8px);
+            text-transform: uppercase;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+
+        .btn:hover {
+            background: #38bdf8;
+            color: #0f172a;
+            transform: scale(1.05);
+            box-shadow: 0 0 30px rgba(56, 189, 248, 0.4);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        /* Scroll Hint */
+        .scroll-hint {
+            margin-top: 10px;
+            color: #64748b;
+            font-size: 0.8rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            animation: bounce 2s infinite;
+            pointer-events: auto;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-6px); }
+            60% { transform: translateY(-3px); }
+        }
+
+        /* Content Section */
+        #info-section {
+            background: #0f172a;
+            position: relative;
+            z-index: 30;
+            padding: 80px 24px;
+            border-top: 1px solid #1e293b;
+        }
+
+        .card {
+            background: #1e293b;
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid #334155;
+            height: 100%;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- VISUALIZER -->
+    <div id="visualizer-container">
+        <div class="bg-glow"></div>
+        <canvas id="canvas"></canvas>
+
+        <div class="ui-layer">
+            <button id="btn-toggle" class="btn">Start Breathing</button>
+            <div class="scroll-hint">
+                Scroll for Instructions ↓
+            </div>
+        </div>
+    </div>
+
+    <!-- INSTRUCTIONS -->
+    <div id="info-section">
+        <div class="max-w-4xl mx-auto">
+            <h2 class="text-3xl md:text-4xl font-bold text-white mb-4 text-center">The Physiological Sigh</h2>
+            <p class="text-slate-400 text-center mb-12 max-w-2xl mx-auto">
+                A specific breathing pattern that pops open collapsed alveoli in the lungs to maximize carbon dioxide offload and reduce stress immediately.
+            </p>
+
+            <div class="grid md:grid-cols-3 gap-6 mb-12">
+                <div class="card">
+                    <div class="text-sky-400 text-lg font-bold mb-2">STEP 1</div>
+                    <h3 class="text-xl font-bold text-white mb-2">Inhale</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">
+                        Breathe in through your nose. The circle will expand to fill the box, representing your typical lung capacity.
+                    </p>
+                </div>
+                <div class="card">
+                    <div class="text-sky-400 text-lg font-bold mb-2">STEP 2</div>
+                    <h3 class="text-xl font-bold text-white mb-2">Double Inhale</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">
+                        At the top of the inhale, take a sharp, second "sip" of air. The circle will burst past the box boundaries.
+                    </p>
+                </div>
+                <div class="card">
+                    <div class="text-sky-400 text-lg font-bold mb-2">STEP 3</div>
+                    <h3 class="text-xl font-bold text-white mb-2">Long Exhale</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed">
+                        Exhale slowly through your mouth. This long release is the signal to your nervous system to calm down.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const btnToggle = document.getElementById('btn-toggle');
+    const visualizerContainer = document.getElementById('visualizer-container');
+
+    // --- Configuration ---
+    // 1. Inhale (Base): 2.4s
+    // 2. Sip (Double Inhale): 1.1s
+    // 3. Exhale: 6.5s
+    const CYCLE = [
+        { label: "INHALE", sub: "Through nose", duration: 2400, type: 'inhale_base' },
+        { label: "SIP MORE", sub: "Sharp inhale!", duration: 1100, type: 'inhale_sip' },
+        { label: "LONG EXHALE", sub: "Through mouth", duration: 6500, type: 'exhale' }
+    ];
+
+    let state = {
+        isRunning: false,
+        startTime: 0,
+        phaseIndex: 0,
+        phaseStart: 0,
+        boxSize: 220,
+        centerX: 0,
+        centerY: 0,
+        animId: null
+    };
+
+    // --- Resize Handling ---
+    function resize() {
+        const dpr = window.devicePixelRatio || 1;
+        // Use container dimensions, not just window
+        const rect = visualizerContainer.getBoundingClientRect();
+
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+
+        ctx.scale(dpr, dpr);
+        canvas.style.width = rect.width + 'px';
+        canvas.style.height = rect.height + 'px';
+
+        state.centerX = rect.width / 2;
+        state.centerY = (rect.height / 2) - 40; // Shift up slightly to avoid buttons
+        state.boxSize = Math.min(260, rect.width * 0.65);
+
+        if (!state.isRunning) {
+            drawStatic(); // Redraw static state if paused
+        }
+    }
+
+    // --- Drawing Helpers ---
+
+    // Manual Rounded Rect for compatibility
+    function roundedRect(x, y, width, height, radius) {
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.lineTo(x + width - radius, y);
+        ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+        ctx.lineTo(x + width, y + height - radius);
+        ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+        ctx.lineTo(x + radius, y + height);
+        ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+        ctx.lineTo(x, y + radius);
+        ctx.quadraticCurveTo(x, y, x + radius, y);
+        ctx.closePath();
+    }
+
+    function drawBox(size, color, lineWidth = 2, isShaking = false) {
+        const half = size / 2;
+        let x = state.centerX - half;
+        let y = state.centerY - half;
+
+        if (isShaking) {
+            x += (Math.random() - 0.5) * 4;
+            y += (Math.random() - 0.5) * 4;
+        }
+
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lineWidth;
+        roundedRect(x, y, size, size, 24);
+        ctx.stroke();
+    }
+
+    // --- Easing ---
+    function easeInOutSine(x) { return -(Math.cos(Math.PI * x) - 1) / 2; }
+    function easeOutBack(x) {
+        const c1 = 1.70158;
+        const c3 = c1 + 1;
+        return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+    }
+
+    // --- Animation Loop ---
+    function loop(timestamp) {
+        if (!state.isRunning) return;
+
+        let phase = CYCLE[state.phaseIndex];
+        let elapsed = timestamp - state.phaseStart;
+        let progress = elapsed / phase.duration;
+
+        if (progress >= 1) {
+            // Next Phase
+            // Fix: Add duration to keep timeline smooth instead of resetting to current time.
+            state.phaseStart += phase.duration;
+            state.phaseIndex = (state.phaseIndex + 1) % CYCLE.length;
+
+            // Update phase and recalculate progress immediately for smooth transition
+            phase = CYCLE[state.phaseIndex];
+            elapsed = timestamp - state.phaseStart;
+            progress = elapsed / phase.duration;
+
+            // Vibration on phase switch (mobile only)
+            if (navigator.vibrate) navigator.vibrate(20);
+        }
+
+        drawFrame(progress, phase);
+        state.animId = requestAnimationFrame(loop);
+    }
+
+    function drawFrame(progress, phase) {
+        const w = canvas.width / (window.devicePixelRatio || 1);
+        const h = canvas.height / (window.devicePixelRatio || 1);
+        ctx.clearRect(0, 0, w, h);
+
+        const boxHalf = state.boxSize / 2;
+        const minR = 15; // Minimum circle size (empty lungs)
+
+        let r = 0;
+        let glowOpacity = 0;
+        let isSip = false;
+
+        // Logic per phase
+        if (phase.type === 'inhale_base') {
+            const eased = easeInOutSine(progress);
+            // Grow from min to box edge
+            r = minR + (boxHalf - minR) * eased;
+            glowOpacity = 0.2 + (eased * 0.4);
+        }
+        else if (phase.type === 'inhale_sip') {
+            isSip = true;
+            const eased = easeOutBack(progress); // "Pop" effect
+            // Grow from box edge to overflow
+            const startR = boxHalf;
+            const endR = boxHalf * 1.35; // 35% larger than box
+            r = startR + (endR - startR) * eased;
+            glowOpacity = 0.6 + (eased * 0.4); // Very bright
+        }
+        else if (phase.type === 'exhale') {
+            const eased = easeInOutSine(progress);
+            // Shrink from overflow to min
+            const startR = boxHalf * 1.35;
+            r = startR - (startR - minR) * eased;
+            glowOpacity = 0.6 - (eased * 0.5);
+        }
+
+        // 1. Draw Container Box
+        // If we are sipping, the box shakes slightly to show "force"
+        const boxColor = isSip ? `rgba(255, 255, 255, 0.4)` : `rgba(56, 189, 248, 0.2)`;
+        const boxWidth = isSip ? 3 : 2;
+        drawBox(state.boxSize, boxColor, boxWidth, isSip && progress < 0.5);
+
+        // 2. Draw Breathing Circle
+        ctx.beginPath();
+        ctx.arc(state.centerX, state.centerY, Math.max(0, r), 0, Math.PI * 2);
+
+        const gradient = ctx.createRadialGradient(
+            state.centerX, state.centerY, 0,
+            state.centerX, state.centerY, r
+        );
+
+        if (isSip) {
+            // White hot center
+            gradient.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+            gradient.addColorStop(1, 'rgba(56, 189, 248, 0.8)');
+        } else {
+            gradient.addColorStop(0, 'rgba(125, 211, 252, 0.9)');
+            gradient.addColorStop(1, 'rgba(14, 165, 233, 0.4)');
+        }
+
+        ctx.fillStyle = gradient;
+
+        // Glow effect
+        ctx.shadowBlur = 30 * glowOpacity;
+        ctx.shadowColor = '#38bdf8';
+        ctx.fill();
+        ctx.shadowBlur = 0; // Reset
+
+        // 3. Draw Text Labels
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        // Main Label
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `800 ${isSip ? 42 : 36}px Inter`;
+        ctx.fillText(phase.label, state.centerX, state.centerY);
+
+        // Sub Label
+        ctx.fillStyle = 'rgba(203, 213, 225, 0.8)'; // slate-300
+        ctx.font = '400 16px Inter';
+        ctx.fillText(phase.sub, state.centerX, state.centerY + 45);
+    }
+
+    function drawStatic() {
+        const w = canvas.width / (window.devicePixelRatio || 1);
+        const h = canvas.height / (window.devicePixelRatio || 1);
+        ctx.clearRect(0, 0, w, h);
+
+        drawBox(state.boxSize, 'rgba(56, 189, 248, 0.3)');
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = '600 24px Inter';
+        ctx.fillText("Physiological Sigh", state.centerX, state.centerY);
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '400 16px Inter';
+        ctx.fillText("Press Start below", state.centerX, state.centerY + 35);
+    }
+
+    // --- Control Logic ---
+    function togglePlay() {
+        if (state.isRunning) {
+            // Stop
+            state.isRunning = false;
+            cancelAnimationFrame(state.animId);
+            btnToggle.textContent = "Start Breathing";
+            btnToggle.style.background = "";
+            btnToggle.style.color = "";
+            drawStatic();
+        } else {
+            // Start
+            state.isRunning = true;
+            state.phaseIndex = 0;
+            state.phaseStart = performance.now();
+            btnToggle.textContent = "Stop";
+            btnToggle.style.background = "rgba(220, 38, 38, 0.2)"; // Red tint
+            btnToggle.style.color = "#fca5a5";
+            loop(performance.now());
+        }
+    }
+
+    btnToggle.addEventListener('click', togglePlay);
+    window.addEventListener('resize', resize);
+
+    // Init
+    setTimeout(resize, 100); // Small delay to ensure container sizing
+</script>
+</body>
+</html>
