@@ -5,6 +5,11 @@
     "path": "tools/wellness/box.html"
   },
   {
+    "filename": "double_inhale.html",
+    "title": "Double Inhale",
+    "path": "tools/wellness/double_inhale.html"
+  },
+  {
     "filename": "fractions_sum.html",
     "title": "Fractions Sum",
     "path": "tools/fractions_sum.html"
