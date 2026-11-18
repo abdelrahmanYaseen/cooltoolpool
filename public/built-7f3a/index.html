@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="googlebot" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0c0c0b">
+<title>Workshop, in Section</title>
+<meta name="description" content="A cut through one person's workshop: the systems that run every day, the tools they produced, and the experiments underneath.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#0c0c0b; --bg2:#121210; --ink:#ede8dd; --ink2:#bdb7aa; --mute:#8d877b; --faint:#3b3934; --rule:#25241f;
+  --acc:#f2b33d; --acc-dim:rgba(242,179,61,.14);
+  --serif:"Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --sans:"Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --gutter:16px; --spine:20px;
+}
+*{box-sizing:border-box}
+html{background:var(--bg);-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink2);font:400 16.5px/1.62 var(--sans);overflow-x:hidden;
+  font-feature-settings:"ss01","tnum" 0}
+a{color:inherit}
+::selection{background:var(--acc);color:#111}
+.wrap{max-width:1180px;margin:0 auto;padding:0 var(--gutter)}
+.mono{font-family:var(--mono)}
+.label{font:500 11.5px/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.skip{position:absolute;left:-999px;top:8px;background:var(--acc);color:#111;padding:6px 10px;z-index:9}
+.skip:focus{left:8px}
+
+/* ---------- hero ---------- */
+.hero{padding:56px 0 40px;position:relative;border-bottom:1px solid var(--rule)}
+.hero .label{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.hero .label i{display:inline-block;width:22px;height:1px;background:var(--faint)}
+h1{font:400 clamp(46px,9.6vw,112px)/.94 var(--serif);color:var(--ink);letter-spacing:-.015em;margin:26px 0 0;max-width:12ch}
+h1 em{font-style:italic;color:var(--acc)}
+.hero .sub{font:400 clamp(18px,2.1vw,22px)/1.5 var(--sans);color:var(--ink2);max-width:38em;margin:26px 0 0}
+.hero .sub b{color:var(--ink);font-weight:500}
+.hgrid{display:block}
+.xsec{display:none}
+@media(min-width:1040px){
+  .hgrid{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:56px;align-items:start}
+  .xsec{display:block;margin-top:-250px}
+  .xsec svg{max-width:420px}
+}
+.legend{list-style:none;margin:40px 0 0;padding:0;display:grid;grid-template-columns:1fr;gap:0;border-top:1px solid var(--rule)}
+.legend li{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start;padding:16px 0;border-bottom:1px solid var(--rule)}
+.legend .g{width:26px;height:26px;margin-top:2px}
+.legend strong{display:block;font:400 26px/1.1 var(--serif);color:var(--ink)}
+.legend span{font-size:14.5px;color:var(--mute)}
+@media(min-width:760px){
+  .legend{grid-template-columns:repeat(3,1fr);gap:28px;border-top:0}
+  .legend li{border-top:1px solid var(--faint);border-bottom:0;padding-top:18px}
+}
+
+/* ---------- layout ---------- */
+.layout{position:relative}
+.map{display:none}
+main{position:relative;padding-left:calc(var(--spine) + 18px)}
+main::before{content:"";position:absolute;left:var(--spine);top:0;bottom:0;width:1px;background:linear-gradient(var(--faint),var(--faint) 92%,transparent)}
+@media(min-width:1040px){
+  .layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:64px}
+  main{padding-left:0}
+  main::before{display:none}
+  .map{display:block;position:sticky;top:0;align-self:start;height:100vh;padding:44px 0 24px}
+  .map ol{list-style:none;margin:0;padding:0;position:relative}
+  .map ol::before{content:"";position:absolute;left:11px;top:14px;bottom:14px;width:1px;background:var(--faint)}
+  .map li a{display:grid;grid-template-columns:24px 26px 1fr;align-items:center;gap:8px;padding:7px 0;text-decoration:none;color:var(--mute);font:500 13.5px/1.25 var(--sans);transition:color .25s}
+  .map li a .n{font:500 10.5px var(--mono);letter-spacing:.06em;color:var(--faint);transition:color .25s}
+  .map li a svg{width:23px;height:23px;background:var(--bg);position:relative}
+  .map li a:hover{color:var(--ink)}
+  .map li.on a{color:var(--ink)}
+  .map li.on a .n{color:var(--acc)}
+  .map li.on a svg{color:var(--acc)!important;--hf:var(--acc-dim)}
+  .map li.gap{height:14px}
+  .map .foot{margin-top:28px;font:400 12.5px/1.5 var(--sans);color:var(--mute);max-width:200px}
+  .map .ground{margin-top:22px;width:200px;height:34px}
+}
+
+/* ---------- sections ---------- */
+.sec{padding:64px 0 60px;border-bottom:1px solid var(--rule);position:relative;scroll-margin-top:12px}
+.sec:last-of-type{border-bottom:0}
+.mark{position:absolute;left:calc(-18px - 11px);top:70px;width:23px;height:23px;background:var(--bg)}
+.mark{color:var(--ink2);--hf:var(--bg)}
+.sec.in .mark{color:var(--acc);--hf:var(--acc-dim)}
+@media(min-width:1040px){.mark{display:none}}
+.head .label{display:flex;gap:12px;flex-wrap:wrap}
+.head .label .n{color:var(--acc)}
+h2{font:400 clamp(42px,6.4vw,76px)/.98 var(--serif);color:var(--ink);letter-spacing:-.01em;margin:14px 0 0}
+h2 .lc{font-style:italic}
+.scrib{display:block;width:132px;height:10px;margin:10px 0 0;overflow:visible}
+.scrib path{fill:none;stroke:var(--acc);stroke-width:2;stroke-linecap:round;stroke-dasharray:240;stroke-dashoffset:0}
+.lede{font:italic 400 clamp(22px,2.7vw,30px)/1.25 var(--serif);color:var(--ink);margin:22px 0 0;max-width:24em}
+.body{margin-top:22px;display:grid;gap:28px}
+.body p{margin:0;max-width:36em}
+.body p b{color:var(--ink);font-weight:500}
+@media(min-width:760px){
+  .body.split{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;gap:40px}
+}
+figure{margin:0}
+figure svg{display:block;width:100%;height:auto;max-width:520px}
+figcaption{font:400 12.5px/1.5 var(--mono);color:var(--mute);margin-top:10px;max-width:46em}
+.facts{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:1fr;border-top:1px solid var(--rule)}
+.facts li{padding:14px 0;border-bottom:1px solid var(--rule);display:grid;grid-template-columns:112px 1fr;gap:6px 14px;align-items:baseline}
+.facts li:last-child{border-bottom:0}
+.facts .k.s ~ .v{grid-column:1/-1}
+.facts .k.s{grid-column:1/-1}
+.facts .k{font:400 30px/1 var(--serif);color:var(--ink);white-space:nowrap}
+.facts .k.s{font-size:21px;font-style:italic;color:var(--ink);white-space:normal}
+.facts .v{font-size:14.5px;line-height:1.5;color:var(--ink2)}
+.facts .v em{font-style:normal;color:var(--mute)}
+@media(min-width:760px){
+  .facts{grid-template-columns:1fr 1fr;column-gap:40px;border-top:0}
+  .facts li{border-top:1px solid var(--rule);border-bottom:0}
+}
+.note{font:400 15px/1.6 var(--sans);color:var(--mute);border-left:2px solid var(--acc);padding:2px 0 2px 14px;max-width:44em}
+.note b{color:var(--ink);font-weight:500}
+
+/* svg ink */
+.ln{fill:none;stroke:var(--ink2);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.ln.f{stroke:var(--faint)}
+.ln.a{stroke:var(--acc);stroke-width:2}
+.ln.d{stroke-dasharray:3 5}
+.tx{font:500 9.5px var(--mono);fill:var(--mute);letter-spacing:.04em}
+.tx.i{fill:var(--ink)}
+.tx.a{fill:var(--acc)}
+.sx{font:400 15px var(--serif);fill:var(--ink)}
+.hx{fill:var(--bg2);stroke:var(--ink2);stroke-width:1.2}
+.hx.a{fill:var(--acc-dim);stroke:var(--acc);stroke-width:1.6}
+.rough{filter:url(#rough)}
+
+/* chain */
+.chain{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 0;align-items:center;max-width:620px}
+.chain li{font:500 12.5px/1 var(--mono);color:var(--ink2);padding:9px 11px;border:1px solid var(--faint);border-radius:2px;position:relative;margin-right:22px;background:var(--bg)}
+.chain li::after{content:"";position:absolute;right:-18px;top:50%;width:14px;height:1px;background:var(--mute)}
+.chain li::before{content:"";position:absolute;right:-18px;top:calc(50% - 3px);width:6px;height:6px;border-top:1px solid var(--mute);border-right:1px solid var(--mute);transform:rotate(45deg);transform-origin:center;margin-right:-1px}
+.chain li:last-child{margin-right:0}
+.chain li:last-child::after,.chain li:last-child::before{display:none}
+.chain li.tap{border-color:var(--acc);color:#141209;background:var(--acc)}
+.chain li.auto{border-style:dashed}
+
+/* formula */
+.formula{font:400 clamp(19px,2.4vw,24px)/1.3 var(--serif);color:var(--ink);padding:16px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);max-width:520px;overflow-wrap:anywhere}
+.formula i{color:var(--acc)}
+.formula small{display:block;font:400 12.5px/1.5 var(--mono);color:var(--mute);margin-top:8px}
+
+/* tools */
+.tools{list-style:none;margin:30px 0 0;padding:0;display:grid;grid-template-columns:1fr;border-top:1px solid var(--rule)}
+.tools li{padding:16px 0 16px 0;border-bottom:1px solid var(--rule);display:grid;grid-template-columns:22px 1fr;gap:12px}
+.tools li svg{width:14px;height:14px;margin-top:4px}
+.tools b{display:block;font:500 13.5px/1.3 var(--mono);color:var(--ink);letter-spacing:.01em}
+.tools span{display:block;font-size:14.5px;line-height:1.5;color:var(--ink2);margin-top:4px}
+@media(min-width:760px){.tools{grid-template-columns:1fr 1fr;column-gap:40px;border-top:0}.tools li{border-top:1px solid var(--rule);border-bottom:0}}
+@media(min-width:1280px){.tools{grid-template-columns:1fr 1fr 1fr}}
+
+/* trail */
+.lessons{list-style:none;counter-reset:l;margin:30px 0 0;padding:0;display:grid;grid-template-columns:1fr;gap:0;border-top:1px solid var(--rule)}
+.lessons li{counter-increment:l;padding:16px 0;border-bottom:1px solid var(--rule);display:grid;grid-template-columns:34px 1fr;gap:10px;font-size:15px;line-height:1.55}
+.lessons li::before{content:counter(l,decimal-leading-zero);font:500 11px/2 var(--mono);color:var(--acc);letter-spacing:.06em}
+.lessons li b{color:var(--ink);font-weight:500}
+@media(min-width:760px){.lessons{grid-template-columns:1fr 1fr;column-gap:40px;border-top:0}.lessons li{border-top:1px solid var(--rule);border-bottom:0}}
+.sediment{margin:40px 0 0;padding:26px 0 0;border-top:1px dashed var(--faint);font:400 13px/2.05 var(--mono);color:var(--mute);letter-spacing:.01em}
+.sediment{display:flex;flex-wrap:wrap;column-gap:0;row-gap:0}
+.sediment span{white-space:nowrap}
+.sediment span{margin-right:12px}
+.sediment span::after{content:"\00B7";margin-left:12px;color:var(--faint)}
+.sediment span:last-child::after{content:""}
+.sediment .o{opacity:.62}
+
+footer{padding:56px 0 64px;border-top:1px solid var(--rule)}
+footer p{margin:0;max-width:44em}
+footer .end{font:italic 400 clamp(22px,2.6vw,28px)/1.3 var(--serif);color:var(--ink)}
+footer .small{font:400 12.5px/1.6 var(--mono);color:var(--mute);margin-top:16px}
+
+/* motion */
+.js .rv{opacity:0;transform:translateY(14px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.js .rv.in{opacity:1;transform:none}
+.js .scrib path{stroke-dashoffset:240;transition:stroke-dashoffset 1.1s cubic-bezier(.6,.1,.2,1) .15s}
+.js .sec.in .scrib path{stroke-dashoffset:0}
+.js .draw{stroke-dasharray:1200;stroke-dashoffset:1200;transition:stroke-dashoffset 2.2s ease .2s}
+.js .in .draw{stroke-dashoffset:0}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .js .rv{opacity:1;transform:none;transition:none}
+  .js .scrib path,.js .draw{stroke-dashoffset:0;transition:none}
+  .map li a,.map li a .n{transition:none}
+}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+</style>
+</head>
+<body>
+<a class="skip" href="#maya">Skip to the systems</a>
+
+<!-- shared shapes -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="rough" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <polygon id="hex" points="0,-36 31.18,-18 31.18,18 0,36 -31.18,18 -31.18,-18"/>
+    <symbol id="g-hex" viewBox="-14 -14 28 28"><polygon points="0,-11 9.53,-5.5 9.53,5.5 0,11 -9.53,5.5 -9.53,-5.5" style="fill:var(--hf,none);stroke:currentColor;stroke-width:1.4"/></symbol>
+    <symbol id="g-dot" viewBox="-14 -14 28 28"><circle r="7" style="fill:var(--hf,none);stroke:currentColor;stroke-width:1.4"/></symbol>
+    <symbol id="g-pt" viewBox="-14 -14 28 28"><g fill="currentColor"><circle r="1.6" cx="-5" cy="-3"/><circle r="1.6" cx="3" cy="-5"/><circle r="1.6" cx="5" cy="3"/><circle r="1.6" cx="-3" cy="5"/><circle r="1.6" cx="0" cy="0"/></g></symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+
+<header class="hero">
+  <p class="label"><span>Yaseen</span><i></i><span>The workshop, in section</span><i></i><span>Nov 2026</span></p>
+  <h1>Most of this was built to be <em>thrown away.</em></h1>
+  <div class="hgrid"><div>
+  <p class="sub">About sixty folders sit on my machine. Most were made to learn one thing and then let go; I iterate, and the next version replaces the last. <b>What stays standing is a handful of systems I use every day</b>, the tools they produced along the way, and underneath them a long trail of experiments. This page is a cut through all three, top to bottom.</p>
+  </div>
+  <figure class="xsec" aria-hidden="true"><svg viewBox="0 0 420 540">
+  <text class="tx" x="0" y="14">SECTION A–A · NOT TO SCALE</text>
+  <g class="rough"><path class="ln f" d="M130 255 L142 114 M170 255 L175 172 M210 255 L208 114 M250 255 L241 172 M290 255 L307 172 M330 255 L307 172 M370 255 L340 114 M150 293 L175 172 M190 293 L175 172 M230 293 L241 172 M270 293 L274 114 M310 293 L307 172 M350 293 L340 114 M390 293 L340 114"/></g>
+  <g class="rough">
+  <use href="#hex" class="hx a" transform="translate(142 84) scale(.92)"/>
+  <use href="#hex" class="hx" transform="translate(208 84) scale(.92)"/>
+  <use href="#hex" class="hx" transform="translate(274 84) scale(.92)"/>
+  <use href="#hex" class="hx" transform="translate(340 84) scale(.92)"/>
+  <use href="#hex" class="hx" transform="translate(175 142) scale(.92)"/>
+  <use href="#hex" class="hx" transform="translate(241 142) scale(.92)"/>
+  <use href="#hex" class="hx" transform="translate(307 142) scale(.92)"/>
+  </g>
+  <text class="sx" x="142" y="89" text-anchor="middle" style="font-size:16px">Maya</text>
+  <text class="tx i" x="208" y="87" text-anchor="middle" style="font-size:9px">sessions</text>
+  <text class="tx i" x="274" y="87" text-anchor="middle" style="font-size:9px">films</text>
+  <text class="tx i" x="340" y="87" text-anchor="middle" style="font-size:9px">lab</text>
+  <text class="tx i" x="175" y="145" text-anchor="middle" style="font-size:9px">radar</text>
+  <text class="tx i" x="241" y="145" text-anchor="middle" style="font-size:9px">maqamat</text>
+  <text class="tx i" x="307" y="145" text-anchor="middle" style="font-size:9px">library</text>
+  <circle cx="130" cy="262" r="7" fill="var(--bg)" stroke="var(--ink2)" stroke-width="1.3"/>
+  <circle cx="170" cy="262" r="7" fill="var(--bg)" stroke="var(--ink2)" stroke-width="1.3"/>
+  <circle cx="210" cy="262" r="7" fill="var(--bg)" stroke="var(--ink2)" stroke-width="1.3"/>
+  <circle cx="250" cy="262" r="7" fill="var(--bg)" stroke="var(--ink2)" stroke-width="1.3"/>
+  <circle cx="290" cy="262" r="7" fill="var(--bg)" stroke="var(--ink2)" stroke-width="1.3"/>
+  <circle cx="330" cy="262" r="7" fill="var(--bg)" stroke="var(--ink2)" stroke-width="1.3"/>
+  <circle cx="370" cy="262" r="7" fill="var(--bg)" stroke="var(--ink2)" stroke-width="1.3"/>
+  <circle cx="150" cy="300" r="7" fill="var(--bg)" stroke="var(--ink2)" stroke-width="1.3"/>
+  <circle cx="190" cy="300" r="7" fill="var(--bg)" stroke="var(--ink2)" stroke-width="1.3"/>
+  <circle cx="230" cy="300" r="7" fill="var(--bg)" stroke="var(--ink2)" stroke-width="1.3"/>
+  <circle cx="270" cy="300" r="7" fill="var(--bg)" stroke="var(--ink2)" stroke-width="1.3"/>
+  <circle cx="310" cy="300" r="7" fill="var(--bg)" stroke="var(--ink2)" stroke-width="1.3"/>
+  <circle cx="350" cy="300" r="7" fill="var(--bg)" stroke="var(--ink2)" stroke-width="1.3"/>
+  <circle cx="390" cy="300" r="7" fill="var(--bg)" stroke="var(--ink2)" stroke-width="1.3"/>
+  <g class="rough"><path class="ln" d="M100 334 H418"/><path class="ln f" d="M104 344 l10 -10 M118 344 l10 -10 M132 344 l10 -10 M146 344 l10 -10 M160 344 l10 -10 M174 344 l10 -10 M188 344 l10 -10 M202 344 l10 -10 M216 344 l10 -10 M230 344 l10 -10 M244 344 l10 -10 M258 344 l10 -10 M272 344 l10 -10 M286 344 l10 -10 M300 344 l10 -10 M314 344 l10 -10 M328 344 l10 -10 M342 344 l10 -10 M356 344 l10 -10 M370 344 l10 -10 M384 344 l10 -10 M398 344 l10 -10 M412 344 l10 -10"/></g>
+  <path d="M100 334 l-6 -9 h12 z" fill="none" stroke="var(--acc)" stroke-width="1.2"/>
+  <text class="tx a" x="0" y="337">±0.00</text>
+  <g fill="var(--mute)" opacity=".75"><circle cx="245.3" cy="452.7" r="2.2"/><circle cx="245.2" cy="500.5" r="1.5"/><circle cx="162.9" cy="444.9" r="1.5"/><circle cx="135.0" cy="411.2" r="1.2"/><circle cx="271.9" cy="506.2" r="1.2"/><circle cx="289.4" cy="426.2" r="2.2"/><circle cx="307.4" cy="461.7" r="1.5"/><circle cx="297.9" cy="496.7" r="1.2"/><circle cx="124.3" cy="392.8" r="1.5"/><circle cx="290.7" cy="488.1" r="1.8"/><circle cx="241.7" cy="498.5" r="1.5"/><circle cx="303.2" cy="443.0" r="1.2"/><circle cx="246.9" cy="407.1" r="1.2"/><circle cx="324.0" cy="413.1" r="1.5"/><circle cx="264.0" cy="366.8" r="1.2"/><circle cx="229.3" cy="499.1" r="2.2"/><circle cx="126.6" cy="364.7" r="1.2"/><circle cx="171.8" cy="512.2" r="1.2"/><circle cx="250.8" cy="520.8" r="2.2"/><circle cx="235.3" cy="453.7" r="1.5"/><circle cx="345.8" cy="405.7" r="1.2"/><circle cx="201.9" cy="364.5" r="2.2"/><circle cx="339.5" cy="381.1" r="1.5"/><circle cx="323.8" cy="363.8" r="2.2"/><circle cx="351.5" cy="390.8" r="1.5"/><circle cx="243.8" cy="392.9" r="1.5"/><circle cx="235.1" cy="424.2" r="2.2"/><circle cx="235.6" cy="396.5" r="1.8"/><circle cx="372.2" cy="519.9" r="1.8"/><circle cx="413.4" cy="365.2" r="1.5"/><circle cx="227.4" cy="500.4" r="1.2"/><circle cx="119.0" cy="385.7" r="2.2"/><circle cx="185.5" cy="487.2" r="1.8"/><circle cx="361.7" cy="424.6" r="1.2"/><circle cx="133.8" cy="456.4" r="1.5"/><circle cx="110.8" cy="421.7" r="2.2"/><circle cx="145.2" cy="457.1" r="1.5"/><circle cx="372.9" cy="391.6" r="1.5"/><circle cx="201.7" cy="399.0" r="1.5"/><circle cx="329.4" cy="387.7" r="1.5"/><circle cx="317.6" cy="424.9" r="2.2"/><circle cx="291.9" cy="430.3" r="1.2"/><circle cx="139.6" cy="445.0" r="1.8"/><circle cx="179.4" cy="476.1" r="1.8"/><circle cx="235.6" cy="508.6" r="2.2"/><circle cx="196.4" cy="390.4" r="1.2"/><circle cx="144.9" cy="439.6" r="1.2"/><circle cx="192.3" cy="510.6" r="1.5"/><circle cx="336.7" cy="373.2" r="2.2"/><circle cx="243.3" cy="371.8" r="1.5"/><circle cx="192.8" cy="448.0" r="1.5"/><circle cx="134.4" cy="384.4" r="2.2"/><circle cx="408.0" cy="468.4" r="1.5"/><circle cx="287.7" cy="511.6" r="2.2"/><circle cx="386.3" cy="475.6" r="1.2"/><circle cx="112.5" cy="465.1" r="2.2"/><circle cx="126.7" cy="412.4" r="1.5"/><circle cx="413.8" cy="374.2" r="1.8"/><circle cx="333.0" cy="507.8" r="1.5"/><circle cx="350.3" cy="510.2" r="1.8"/><circle cx="132.2" cy="438.7" r="1.2"/><circle cx="374.3" cy="429.6" r="1.2"/><circle cx="371.9" cy="454.8" r="2.2"/><circle cx="222.8" cy="364.0" r="1.2"/><circle cx="130.7" cy="465.6" r="1.8"/><circle cx="377.0" cy="480.0" r="2.2"/><circle cx="393.7" cy="474.5" r="2.2"/><circle cx="241.7" cy="497.8" r="1.2"/><circle cx="265.8" cy="445.4" r="1.8"/><circle cx="291.2" cy="439.9" r="1.5"/><circle cx="400.9" cy="380.3" r="2.2"/><circle cx="184.8" cy="363.8" r="1.8"/><circle cx="150.1" cy="461.1" r="1.5"/><circle cx="338.2" cy="417.5" r="2.2"/><circle cx="259.5" cy="401.1" r="2.2"/><circle cx="311.1" cy="394.2" r="2.2"/><circle cx="353.5" cy="484.3" r="1.5"/><circle cx="377.1" cy="424.3" r="1.8"/><circle cx="170.6" cy="383.8" r="1.8"/><circle cx="363.8" cy="499.5" r="1.2"/></g>
+  <text class="tx i" x="0" y="100">SYSTEMS</text><text class="tx" x="0" y="113">7, run daily</text>
+  <text class="tx i" x="0" y="268">TOOLS</text><text class="tx" x="0" y="281">14, one job each</text>
+  <text class="tx i" x="0" y="430">TRAIL</text><text class="tx" x="0" y="443">experiments,</text><text class="tx" x="0" y="456">the rest</text>
+  </svg></figure>
+  </div>
+  <ul class="legend" aria-label="How to read this page">
+    <li><svg class="g" style="color:var(--acc)" aria-hidden="true"><use href="#g-hex"/></svg><div><strong>7 living systems</strong><span>Run every day. Other things depend on them.</span></div></li>
+    <li><svg class="g" style="color:var(--ink2)" aria-hidden="true"><use href="#g-dot"/></svg><div><strong>14 tools</strong><span>Came out of a system. Each does one job.</span></div></li>
+    <li><svg class="g" style="color:var(--mute)" aria-hidden="true"><use href="#g-pt"/></svg><div><strong>The rest: experiments</strong><span>Built to learn from. Kept for what they taught.</span></div></li>
+  </ul>
+</header>
+
+<div class="layout">
+
+<nav class="map" aria-label="Sections">
+  <p class="label" style="margin:0 0 16px">Section</p>
+  <ol>
+    <li><a href="#maya"><svg aria-hidden="true" style="color:var(--ink2)"><use href="#g-hex"/></svg><span class="n">01</span><span>Maya</span></a></li>
+    <li><a href="#sessions"><svg aria-hidden="true" style="color:var(--ink2)"><use href="#g-hex"/></svg><span class="n">02</span><span>Sessions</span></a></li>
+    <li><a href="#films"><svg aria-hidden="true" style="color:var(--ink2)"><use href="#g-hex"/></svg><span class="n">03</span><span>Films &amp; posting</span></a></li>
+    <li><a href="#lab"><svg aria-hidden="true" style="color:var(--ink2)"><use href="#g-hex"/></svg><span class="n">04</span><span>The lab</span></a></li>
+    <li><a href="#radar"><svg aria-hidden="true" style="color:var(--ink2)"><use href="#g-hex"/></svg><span class="n">05</span><span>The radar</span></a></li>
+    <li><a href="#maqamat"><svg aria-hidden="true" style="color:var(--ink2)"><use href="#g-hex"/></svg><span class="n">06</span><span>maqamat.dev</span></a></li>
+    <li><a href="#library"><svg aria-hidden="true" style="color:var(--ink2)"><use href="#g-hex"/></svg><span class="n">07</span><span>The library</span></a></li>
+    <li class="gap" aria-hidden="true"></li>
+    <li><a href="#ground"><svg aria-hidden="true" style="color:var(--mute)"><use href="#g-hex"/></svg><span class="n">00</span><span>Ground</span></a></li>
+    <li><a href="#tools"><svg aria-hidden="true" style="color:var(--ink2)"><use href="#g-dot"/></svg><span class="n">○</span><span>Tools</span></a></li>
+    <li><a href="#trail"><svg aria-hidden="true" style="color:var(--mute)"><use href="#g-pt"/></svg><span class="n">·</span><span>The trail</span></a></li>
+  </ol>
+  <svg class="ground" viewBox="0 0 200 34" aria-hidden="true"><g class="rough"><path class="ln f" d="M0 6 H200"/><path class="ln f" d="M4 14 l10 -8 M20 14 l10 -8 M36 14 l10 -8 M52 14 l10 -8 M68 14 l10 -8 M84 14 l10 -8 M100 14 l10 -8 M116 14 l10 -8 M132 14 l10 -8 M148 14 l10 -8 M164 14 l10 -8 M180 14 l10 -8"/></g><g fill="var(--faint)"><circle cx="12" cy="24" r="1.3"/><circle cx="31" cy="29" r="1.3"/><circle cx="49" cy="22" r="1.3"/><circle cx="70" cy="28" r="1.3"/><circle cx="88" cy="24" r="1.3"/><circle cx="109" cy="30" r="1.3"/><circle cx="127" cy="23" r="1.3"/><circle cx="146" cy="28" r="1.3"/><circle cx="166" cy="24" r="1.3"/><circle cx="186" cy="29" r="1.3"/></g></svg>
+  <p class="foot">Top to bottom: what I look at, what does the work, what it stands on.</p>
+</nav>
+
+<main id="main">
+
+<!-- 01 MAYA -->
+<section class="sec" id="maya" aria-labelledby="h-maya">
+  <svg class="mark" aria-hidden="true"><use href="#g-hex"/></svg>
+  <div class="head rv">
+    <p class="label"><span class="n">01</span><span>Operating layer</span><span>Since Sep 2026</span></p>
+    <h2 id="h-maya">Maya</h2>
+    <svg class="scrib" viewBox="0 0 132 10" aria-hidden="true"><path d="M2 6 C 28 2, 52 9, 78 5 S 118 3, 130 6"/></svg>
+    <p class="lede">One screen that every working session writes to.</p>
+  </div>
+  <div class="body split rv">
+    <div style="display:grid;gap:18px">
+      <p>A small Python server (standard library only) and one HTML page, reading files on disk. No database, no framework, no build step. Every Claude session in every project writes to the same few files: <b>the task list, the decision log, the Board</b> of strands and films. Maya reads them and shows me what needs me.</p>
+      <p>It is read-only by design. It never posts anything itself. The one thing it writes that matters is my approval of a film, and the posting line downstream reads that.</p>
+    </div>
+    <figure>
+      <svg viewBox="0 0 260 220" role="img" aria-label="Maya at the centre of six files it reads: tasks, decisions, board, briefings, ledger, watchdog">
+        <g class="rough">
+          <use href="#hex" class="hx a" x="130" y="110"/>
+          <use href="#hex" class="hx" x="199.3" y="110"/>
+          <use href="#hex" class="hx" x="60.7" y="110"/>
+          <use href="#hex" class="hx" x="164.6" y="50"/>
+          <use href="#hex" class="hx" x="95.4" y="50"/>
+          <use href="#hex" class="hx" x="164.6" y="170"/>
+          <use href="#hex" class="hx" x="95.4" y="170"/>
+        </g>
+        <text class="sx" x="130" y="115" text-anchor="middle">Maya</text>
+        <text class="tx i" x="95.4" y="53" text-anchor="middle">tasks</text>
+        <text class="tx i" x="164.6" y="53" text-anchor="middle">decisions</text>
+        <text class="tx i" x="199.3" y="113" text-anchor="middle">board</text>
+        <text class="tx i" x="60.7" y="113" text-anchor="middle">briefings</text>
+        <text class="tx i" x="95.4" y="173" text-anchor="middle">ledger</text>
+        <text class="tx i" x="164.6" y="173" text-anchor="middle">watchdog</text>
+      </svg>
+    </figure>
+  </div>
+  <ul class="facts rv">
+    <li><span class="k">861</span><span class="v">tasks on the shared list. 298 done, 298 dropped, 265 open. <em>Dropping is allowed; that's half the point.</em></span></li>
+    <li><span class="k">229</span><span class="v">decisions logged once, with the reason. Sessions search the log before asking me again.</span></li>
+    <li><span class="k">78</span><span class="v">strands across 10 project columns on the Board, drawn from files sessions already leave behind.</span></li>
+    <li><span class="k">31</span><span class="v">briefings so far, each written and voiced. I answer out loud; the reply comes back on the same card, as a thread.</span></li>
+    <li><span class="k">10 min</span><span class="v">watchdog cycle. Silent while things run, one push to my phone when something breaks.</span></li>
+    <li><span class="k">6,013</span><span class="v">rows in the token ledger since 24 Oct: every turn and every sub-agent, across 338 sessions, logged by a hook.</span></li>
+  </ul>
+</section>
+
+<!-- 02 SESSIONS -->
+<section class="sec" id="sessions" aria-labelledby="h-sessions">
+  <svg class="mark" aria-hidden="true"><use href="#g-hex"/></svg>
+  <div class="head rv">
+    <p class="label"><span class="n">02</span><span>How the work runs</span><span>Since Oct 2026</span></p>
+    <h2 id="h-sessions">Sessions that <span class="lc">sleep</span></h2>
+    <svg class="scrib" viewBox="0 0 132 10" aria-hidden="true"><path d="M2 5 C 30 8, 50 2, 80 6 S 116 4, 130 5"/></svg>
+    <p class="lede">Long-running agents that wake only when there is work.</p>
+  </div>
+  <div class="body split rv">
+    <div style="display:grid;gap:18px">
+      <p>Each channel has one long-lived Claude Code session. It doesn't poll and it doesn't run on a timer, because a timer re-reads the whole conversation for nothing. It parks <b>a background waiter on its queue</b> and wakes when a brief lands or when I answer on a thread. The film itself is made by a background sub-agent, at most two in flight.</p>
+      <p>A keepalive under launchd brings sessions back after a crash, and I can start a new one from my phone.</p>
+    </div>
+    <figure>
+      <svg viewBox="0 0 340 132" role="img" aria-label="Timeline: the session sleeps, a brief lands and wakes it, it hands the film to a sub-agent, sleeps again, and wakes when I reply">
+        <g class="rough">
+          <path class="ln f d" d="M10 44 H88"/>
+          <path class="ln a" d="M90 44 H190"/>
+          <path class="ln f d" d="M192 44 H248"/>
+          <path class="ln a" d="M250 44 H296"/>
+          <path class="ln f d" d="M298 44 H332"/>
+          <path class="ln" d="M126 46 V88"/>
+          <path class="ln" d="M160 46 V88"/>
+        </g>
+        <path d="M90 34 l-5 -9 h10 z" fill="var(--acc)"/>
+        <path d="M250 34 l-5 -9 h10 z" fill="var(--acc)"/>
+        <text class="tx a" x="90" y="16" text-anchor="middle">brief lands</text>
+        <text class="tx a" x="250" y="16" text-anchor="middle">I reply</text>
+        <text class="tx" x="46" y="62" text-anchor="middle">z z z</text>
+        <text class="tx" x="220" y="62" text-anchor="middle">z z z</text>
+        <circle cx="126" cy="94" r="5" fill="none" stroke="var(--ink2)" stroke-width="1.3"/>
+        <circle cx="160" cy="94" r="5" fill="none" stroke="var(--ink2)" stroke-width="1.3"/>
+        <text class="tx i" x="143" y="116" text-anchor="middle">sub-agents make the film</text>
+        <text class="tx" x="143" y="128" text-anchor="middle">two at most</text>
+      </svg>
+    </figure>
+  </div>
+  <ul class="facts rv">
+    <li><span class="k s">Model policy</span><span class="v">Sonnet for the long sessions. Each sub-agent gets the cheapest model that does its job: Haiku for lookups and file moves, Opus for judgement calls.</span></li>
+    <li><span class="k s">Labels</span><span class="v">Every sub-agent's description names the project and the piece, because that description is its row in the ledger.</span></li>
+    <li><span class="k s">A rule from a bug</span><span class="v">A request forwarded word for word made a child session spawn a grandchild. Tasks are now rewritten before they're passed on, with a cap.</span></li>
+    <li><span class="k">20 days</span><span class="v">Every conversation is shipped off the machine on that cycle, indexed, searchable and restorable.</span></li>
+  </ul>
+</section>
+
+<!-- 03 FILMS -->
+<section class="sec" id="films" aria-labelledby="h-films">
+  <svg class="mark" aria-hidden="true"><use href="#g-hex"/></svg>
+  <div class="head rv">
+    <p class="label"><span class="n">03</span><span>Production</span><span>Films since Sep, posting line since Oct</span></p>
+    <h2 id="h-films">Films &amp; the <span class="lc">posting line</span></h2>
+    <svg class="scrib" viewBox="0 0 132 10" aria-hidden="true"><path d="M2 6 C 26 3, 58 8, 84 4 S 120 6, 130 4"/></svg>
+    <p class="lede">From an idea to a scheduled post, with one human tap in the middle.</p>
+  </div>
+  <div class="body rv">
+    <ol class="chain" aria-label="The posting line, step by step">
+      <li>idea or reel</li><li class="auto">transcribe</li><li class="auto">brief</li><li>my go</li><li class="auto">session wakes</li><li class="auto">film made</li><li>review</li><li class="tap">my tap</li><li class="auto">slot</li><li class="auto">post</li><li class="auto">stats / 3 h</li>
+    </ol>
+    <p>A reel I send myself or an idea from the backlog is downloaded, transcribed and routed into a brief. I say go. The channel's session wakes and a sub-agent makes the film, which then waits for review. <b>Only my tap approves it, and the approval is bound to that exact file's size and timestamp</b>: if the file changes afterwards, it goes back to review. Then it gets a slot per account, is scheduled, posted, and its numbers are pulled every three hours.</p>
+  </div>
+  <ul class="facts rv">
+    <li><span class="k">372</span><span class="v">posts tracked across Instagram, TikTok and YouTube, including the ones posted by hand.</span></li>
+    <li><span class="k">2</span><span class="v">drawings carry a whole dialogue film. A script in, two voices and a talking-mouth loop out. The reference I measured runs 57 shots off two plates.</span></li>
+    <li><span class="k">≈2 min</span><span class="v">to render a "one melody, many covers" reel from a JSON file. Lyric films in an isometric room come out of one command.</span></li>
+    <li><span class="k">1.12×</span><span class="v">the most narration is ever sped up. Past 1.25×, listeners hear something wrong that they can't name.</span></li>
+  </ul>
+</section>
+
+<!-- 04 LAB -->
+<section class="sec" id="lab" aria-labelledby="h-lab">
+  <svg class="mark" aria-hidden="true"><use href="#g-hex"/></svg>
+  <div class="head rv">
+    <p class="label"><span class="n">04</span><span>Research</span><span>Since Nov 2026</span></p>
+    <h2 id="h-lab">The lab</h2>
+    <svg class="scrib" viewBox="0 0 132 10" aria-hidden="true"><path d="M2 4 C 34 8, 60 2, 88 6 S 122 4, 130 6"/></svg>
+    <p class="lede">Take a reel apart until the method shows.</p>
+  </div>
+  <div class="body split rv">
+    <div style="display:grid;gap:18px">
+      <p><span class="mono" style="color:var(--ink)">teardown.py</span> takes any video and pulls out its frames, cuts, camera motion, grade and sound timeline. <b>14 reels</b> have been taken apart this way, each with a remake on my own stack and a price for it. What holds up becomes a style card.</p>
+      <p class="note"><b>A finding.</b> A line-art reel with 240K likes looked generated. Measured: 82 drawings in 11.4 s, each held 4, 4, 4, then 3 frames at 30 fps, the holds pixel-identical, and dimmed footage still visible under the first three drawings. The motion came from a filmed body, traced by hand. Given the same first frame, a video model turned a foam earplug into a neon one within a second.</p>
+    </div>
+    <figure>
+      <svg viewBox="0 0 340 92" role="img" aria-label="Fifteen frames at 30 fps: drawing one held four frames, drawing two four, drawing three four, drawing four three">
+        <g>
+          <rect x="4" y="14" width="19" height="34" fill="var(--acc-dim)" stroke="var(--acc)"/><rect x="26" y="14" width="19" height="34" fill="var(--acc-dim)" stroke="var(--acc)"/><rect x="48" y="14" width="19" height="34" fill="var(--acc-dim)" stroke="var(--acc)"/><rect x="70" y="14" width="19" height="34" fill="var(--acc-dim)" stroke="var(--acc)"/>
+          <rect x="92" y="14" width="19" height="34" fill="var(--bg2)" stroke="var(--ink2)"/><rect x="114" y="14" width="19" height="34" fill="var(--bg2)" stroke="var(--ink2)"/><rect x="136" y="14" width="19" height="34" fill="var(--bg2)" stroke="var(--ink2)"/><rect x="158" y="14" width="19" height="34" fill="var(--bg2)" stroke="var(--ink2)"/>
+          <rect x="180" y="14" width="19" height="34" fill="var(--acc-dim)" stroke="var(--acc)"/><rect x="202" y="14" width="19" height="34" fill="var(--acc-dim)" stroke="var(--acc)"/><rect x="224" y="14" width="19" height="34" fill="var(--acc-dim)" stroke="var(--acc)"/><rect x="246" y="14" width="19" height="34" fill="var(--acc-dim)" stroke="var(--acc)"/>
+          <rect x="268" y="14" width="19" height="34" fill="var(--bg2)" stroke="var(--ink2)"/><rect x="290" y="14" width="19" height="34" fill="var(--bg2)" stroke="var(--ink2)"/><rect x="312" y="14" width="19" height="34" fill="var(--bg2)" stroke="var(--ink2)"/>
+        </g>
+        <g class="tx i"><text x="13.5" y="35" text-anchor="middle">1</text><text x="101.5" y="35" text-anchor="middle">2</text><text x="189.5" y="35" text-anchor="middle">3</text><text x="277.5" y="35" text-anchor="middle">4</text></g>
+        <g class="rough"><path class="ln f" d="M4 56 v5 H89 v-5 M92 56 v5 H177 v-5 M180 56 v5 H265 v-5 M268 56 v5 H331 v-5"/></g>
+        <g class="tx"><text x="46" y="76" text-anchor="middle">held 4</text><text x="134" y="76" text-anchor="middle">held 4</text><text x="222" y="76" text-anchor="middle">held 4</text><text x="300" y="76" text-anchor="middle">held 3</text></g>
+        <text class="tx" x="4" y="8">30 FPS · 15 FRAMES · 4 DRAWINGS = 8 A SECOND</text>
+      </svg>
+      <figcaption>Timed "on threes" from a filmed performance. A model or a filter changes every frame; these holds don't.</figcaption>
+    </figure>
+  </div>
+  <ul class="facts rv">
+    <li><span class="k s">Lens numbers</span><span class="v">Tested on four image models at a fixed seed: "24 mm" versus "200 mm" barely changes the picture. Describing the frame does.</span></li>
+    <li><span class="k s">Rotoscope, rebuilt</span><span class="v">The finding became a recipe: film the gesture, pull 8 frames a second, redraw each with a local model, hold on threes.</span></li>
+  </ul>
+</section>
+
+<!-- 05 RADAR -->
+<section class="sec" id="radar" aria-labelledby="h-radar">
+  <svg class="mark" aria-hidden="true"><use href="#g-hex"/></svg>
+  <div class="head rv">
+    <p class="label"><span class="n">05</span><span>On trial</span><span>Since 15 Nov 2026</span></p>
+    <h2 id="h-radar">The radar</h2>
+    <svg class="scrib" viewBox="0 0 132 10" aria-hidden="true"><path d="M2 6 C 30 3, 56 8, 82 4 S 118 7, 130 4"/></svg>
+    <p class="lede">See which clip is breaking out before it's obvious.</p>
+  </div>
+  <div class="body split rv">
+    <div style="display:grid;gap:18px">
+      <p>Built for GTA VI's launch. A watcher reads public channel feeds every 3 minutes, with no API key, and snapshots each new upload at 5, 15, 30 and 60 minutes, then 3, 6, 24 and 72 hours. Each video is scored against <b>its own channel's normal curve for that age</b>, so a small channel's first forty views are not news.</p>
+      <div class="formula">score = log₂( views ÷ ( baseline × share(<i>age</i>) ) )<small>+1 = twice the channel's norm at that age. Alert at ≥ 1, age ≥ 10 min, views ≥ 300.</small></div>
+    </div>
+    <figure>
+      <svg viewBox="0 0 340 160" role="img" aria-label="Illustration: a channel's normal view curve, twice that curve, and a video crossing above twice the norm at one hour">
+        <g class="rough">
+          <path class="ln f" d="M34 136 H330"/>
+          <path class="ln d" d="M40 128 C 120 98, 220 62, 324 48"/>
+          <path class="ln f d" d="M40 110 C 120 80, 220 44, 324 30"/>
+          <path class="ln a draw" d="M40 132 C 92 118, 128 92, 160 70 S 260 26, 324 16"/>
+        </g>
+        <circle cx="160" cy="70" r="4.5" fill="var(--acc)"/>
+        <text class="tx a" x="168" y="86">score ≥ 1: alert</text>
+        <text class="tx" x="300" y="66" text-anchor="end">channel norm</text>
+        <text class="tx" x="46" y="98">2× norm</text>
+        <g class="tx" text-anchor="middle"><text x="40" y="152">5m</text><text x="80" y="152">15m</text><text x="120" y="152">30m</text><text x="160" y="152">1h</text><text x="200" y="152">3h</text><text x="240" y="152">6h</text><text x="280" y="152">24h</text><text x="322" y="152">72h</text></g>
+      </svg>
+      <figcaption>Illustration of the score, not data. Snapshot ages along the bottom.</figcaption>
+    </figure>
+  </div>
+  <ul class="facts rv">
+    <li><span class="k">921</span><span class="v">uploads from 53 channels in the radar's database so far.</span></li>
+    <li><span class="k">176</span><span class="v">Shorts measured. Cut rate, shot length, captions, music, zoom and shake look the same in the top quartile and in the rest. The moment decides.</span></li>
+    <li><span class="k">≈20 s</span><span class="v">for the treatment renderer to turn a 49 s clip into a vertical short with hook, captions and punch-ins. Deterministic, every decision written to a sidecar file.</span></li>
+    <li><span class="k">0.48</span><span class="v">AUC of a blind pilot at picking winners, which is chance. The picker is the unsolved part, and the trial has a dated kill rule.</span></li>
+  </ul>
+</section>
+
+<!-- 06 MAQAMAT -->
+<section class="sec" id="maqamat" aria-labelledby="h-maqamat">
+  <svg class="mark" aria-hidden="true"><use href="#g-hex"/></svg>
+  <div class="head rv">
+    <p class="label"><span class="n">06</span><span>Product, live</span><span>Open pilot since 8 Nov 2026</span></p>
+    <h2 id="h-maqamat"><span class="lc">maqamat.dev</span></h2>
+    <svg class="scrib" viewBox="0 0 132 10" aria-hidden="true"><path d="M2 5 C 32 2, 54 8, 84 5 S 120 3, 130 6"/></svg>
+    <p class="lede">Recite into the microphone. See your voice's line under the reciter's.</p>
+  </div>
+  <div class="body split rv">
+    <div style="display:grid;gap:18px">
+      <p>A web app for people who recite the Quran. It draws a well-known recitation the way my maqam films do, the verse lit letter by letter and the voice placed on the notes it rests on, and then draws your attempt beneath it, word by word. <b>It never plays a line back as a tone or an instrument.</b> It only draws.</p>
+      <p>Next.js and Postgres, sign-in by an emailed code, one language per page (Arabic or English). The subscription with a Stripe free trial is built and tested end to end; the pilot itself is free for now.</p>
+    </div>
+    <figure>
+      <svg viewBox="0 0 340 140" role="img" aria-label="Two stepped pitch lines running right to left: the reciter's above, yours below">
+        <g class="rough">
+          <path class="ln" d="M322 50 H292 L286 40 H252 L246 30 H212 L208 45 H172 L166 35 H122 L118 50 H82 L76 58 H22"/>
+          <path class="ln a" d="M322 102 H294 L287 94 H254 L247 86 H216 L210 98 H174 L167 92 H126 L120 104 H86 L78 110 H22"/>
+          <path class="ln f d" d="M289 22 V118 M249 22 V118 M210 22 V118 M169 22 V118 M120 22 V118 M79 22 V118"/>
+        </g>
+        <text class="tx i" x="322" y="16" text-anchor="end">the reciter</text>
+        <text class="tx a" x="322" y="126" text-anchor="end">your take</text>
+        <text class="tx" x="22" y="136">← time runs right to left</text>
+      </svg>
+      <figcaption>Schematic. Dotted lines are word boundaries; your take is pinned to his words.</figcaption>
+    </figure>
+  </div>
+  <ul class="facts rv">
+    <li><span class="k">3–4 s</span><span class="v">to analyse a take on the Mac mini, against 22–35 s on the server it moved from.</span></li>
+    <li><span class="k">94.9%</span><span class="v">of in-browser pitch readings land within 150 cents of the server engine.</span></li>
+    <li><span class="k s">The hard part</span><span class="v">Nahawand, kurd and ajam share their notes; only the home note tells them apart. A confidence score that ignores this lies, so the site doesn't name a maqam yet.</span></li>
+  </ul>
+</section>
+
+<!-- 07 LIBRARY -->
+<section class="sec" id="library" aria-labelledby="h-library">
+  <svg class="mark" aria-hidden="true"><use href="#g-hex"/></svg>
+  <div class="head rv">
+    <p class="label"><span class="n">07</span><span>Knowledge</span><span>Since Oct 2026</span></p>
+    <h2 id="h-library">The library</h2>
+    <svg class="scrib" viewBox="0 0 132 10" aria-hidden="true"><path d="M2 6 C 24 3, 56 7, 86 4 S 118 6, 130 5"/></svg>
+    <p class="lede">Ancient texts, searchable and citable, on a home server.</p>
+  </div>
+  <div class="body split rv">
+    <div style="display:grid;gap:18px">
+      <p>Bibles in Hebrew, Greek, Latin, Syriac and Arabic, the whole Sefaria export, Second-Temple books, and <b>9,539 primary Arabic and Persian books</b> from OpenITI, in one full-text index. Every hit comes back with a "cite as" line, so an agent quotes the text rather than its memory of it.</p>
+      <p>Beside it, an index of the Quran built from the Arabic alone: all <b>6,236 verses</b> tagged by 170 themes and 406 people, peoples, places and events, every surah cut into parts and passages.</p>
+    </div>
+    <figure>
+      <svg viewBox="0 0 340 74" role="img" aria-label="Twenty-two blocks, the index split into files of about one gigabyte each">
+        <g fill="var(--bg2)" stroke="var(--ink2)" stroke-width="1">
+          <rect x="4" y="20" width="12" height="24"/><rect x="19" y="20" width="12" height="24"/><rect x="34" y="20" width="12" height="24"/><rect x="49" y="20" width="12" height="24"/><rect x="64" y="20" width="12" height="24"/><rect x="79" y="20" width="12" height="24"/><rect x="94" y="20" width="12" height="24"/><rect x="109" y="20" width="12" height="24"/><rect x="124" y="20" width="12" height="24"/><rect x="139" y="20" width="12" height="24"/><rect x="154" y="20" width="12" height="24"/><rect x="169" y="20" width="12" height="24"/><rect x="184" y="20" width="12" height="24"/><rect x="199" y="20" width="12" height="24"/><rect x="214" y="20" width="12" height="24"/><rect x="229" y="20" width="12" height="24"/><rect x="244" y="20" width="12" height="24"/><rect x="259" y="20" width="12" height="24"/><rect x="274" y="20" width="12" height="24"/><rect x="289" y="20" width="12" height="24"/><rect x="304" y="20" width="12" height="24"/>
+        </g>
+        <rect x="319" y="20" width="12" height="24" fill="var(--acc-dim)" stroke="var(--acc)"/>
+        <text class="tx" x="4" y="12">FTS5 INDEX · 22 GB · ≈1 GB PER FILE</text>
+        <text class="tx" x="4" y="62">each built in RAM, then moved to disk</text>
+      </svg>
+      <figcaption>The server's only disk spins. One 15 GB index stalled for minutes on merges; split, English searches take about 2 s.</figcaption>
+    </figure>
+  </div>
+  <ul class="facts rv">
+    <li><span class="k s">OCR, offline</span><span class="v">Tesseract in a container with the network switched off: English, Arabic, Hebrew, Greek, Latin and Syriac.</span></li>
+    <li><span class="k s">Honest limit</span><span class="v">A cold Arabic search for a very common name still takes 1–2 minutes of disk reads.</span></li>
+  </ul>
+</section>
+
+<!-- 00 GROUND -->
+<section class="sec" id="ground" aria-labelledby="h-ground">
+  <svg class="mark" aria-hidden="true"><use href="#g-hex"/></svg>
+  <div class="head rv">
+    <p class="label"><span class="n">00</span><span>Ground</span><span>What everything stands on</span></p>
+    <h2 id="h-ground">Delete with a <span class="lc">receipt</span></h2>
+    <svg class="scrib" viewBox="0 0 132 10" aria-hidden="true"><path d="M2 5 C 28 8, 60 3, 88 6 S 120 4, 130 5"/></svg>
+    <p class="lede">Disk is a budget, and nothing heavy goes without a record.</p>
+  </div>
+  <div class="body split rv">
+    <div style="display:grid;gap:18px">
+      <p>Two machines: a Mac mini and a home server. Before anything is deleted, a tombstone is written: what it was, how big, why it was safe to delete, and <b>how to make it again</b>. The order is protect, then delete. Before the big clean-up, about 75 repos and worktrees got a local snapshot commit, with secrets and large files held out.</p>
+      <p>Downloads go through a VPN and fail closed: if the tunnel is down, the download stops instead of falling back to the home connection.</p>
+    </div>
+    <figure>
+      <svg viewBox="0 0 340 150" role="img" aria-label="Free disk space over one hour on 14 November, rising in steps from 59 GB to 164 GB">
+        <g class="rough">
+          <path class="ln f" d="M34 112.1 H330 M34 72.9 H330 M34 33.6 H330"/>
+          <path class="ln a draw" d="M34 105.1 H75 V107.4 H80 V98 H90 V94.1 H95 V90.9 H105 V84.6 H115 V76.8 H120 V72.1 H145 V67.4 H150 V55.6 H170 V57.1 H180 V51.6 H215 V32.8 H320 V22.6 H330"/>
+        </g>
+        <g class="tx" text-anchor="end"><text x="28" y="115">50</text><text x="28" y="76">100</text><text x="28" y="37">150</text></g>
+        <text class="tx i" x="36" y="128">20:16 · 59 GB free</text>
+        <text class="tx a" x="330" y="12" text-anchor="end">21:16 · 164 GB</text>
+        <text class="tx" x="36" y="144">14 NOV · ONE EVENING · GB FREE</text>
+      </svg>
+      <figcaption>Every step in the log: caches, idle dependencies, superseded renders, downloaded sources kept as URL + checksum + transcript.</figcaption>
+    </figure>
+  </div>
+  <ul class="facts rv">
+    <li><span class="k">1,473</span><span class="v">tombstones that evening, 125 GB gross. 2,331 in the log overall.</span></li>
+    <li><span class="k s">Weekly</span><span class="v">A job removes clean, idle worktrees. The branch stays, so one command brings each back exactly.</span></li>
+  </ul>
+</section>
+
+<!-- TOOLS -->
+<section class="sec" id="tools" aria-labelledby="h-tools">
+  <svg class="mark" aria-hidden="true"><use href="#g-dot"/></svg>
+  <div class="head rv">
+    <p class="label"><span class="n">○</span><span>Tools</span><span>What the systems threw off</span></p>
+    <h2 id="h-tools">Fourteen <span class="lc">tools</span></h2>
+    <svg class="scrib" viewBox="0 0 132 10" aria-hidden="true"><path d="M2 6 C 30 3, 54 8, 82 5 S 118 4, 130 6"/></svg>
+    <p class="lede">Each one does a single job, and each was built because a system needed it.</p>
+  </div>
+  <ul class="tools rv">
+    <li><svg aria-hidden="true" style="color:var(--ink2)"><use href="#g-dot"/></svg><div><b>teardown.py</b><span>Any video in; frames, cuts, camera motion, grade and sound timeline out.</span></div></li>
+    <li><svg aria-hidden="true" style="color:var(--ink2)"><use href="#g-dot"/></svg><div><b>treat.py</b><span>Any clip to a vertical short with hook, word captions, punch-ins and sound cues. Same input, same output.</span></div></li>
+    <li><svg aria-hidden="true" style="color:var(--ink2)"><use href="#g-dot"/></svg><div><b>cleanup.py retire</b><span>Deletes a heavy file only after writing its tombstone and the recipe to remake it.</span></div></li>
+    <li><svg aria-hidden="true" style="color:var(--ink2)"><use href="#g-dot"/></svg><div><b>download wrapper</b><span>Sends every download through a VPN and stops if the tunnel is down. Logged-in calls go direct on purpose.</span></div></li>
+    <li><svg aria-hidden="true" style="color:var(--ink2)"><use href="#g-dot"/></svg><div><b>claude-archive</b><span>Ships every Claude Code conversation off the machine every 20 days. Search, show, restore.</span></div></li>
+    <li><svg aria-hidden="true" style="color:var(--ink2)"><use href="#g-dot"/></svg><div><b>stem lanes</b><span>Two separation models per song; each stem scored for agreement and bleed. Only stems that pass get drawn.</span></div></li>
+    <li><svg aria-hidden="true" style="color:var(--ink2)"><use href="#g-dot"/></svg><div><b>laughs.py</b><span>Finds audience laughter and applause, tied to the word before it, with onsets to about 80 ms.</span></div></li>
+    <li><svg aria-hidden="true" style="color:var(--ink2)"><use href="#g-dot"/></svg><div><b>takepicker</b><span>A long self-recorded take, cleaned and split per script line. Pick takes by ear and the film's soundtrack rebuilds.</span></div></li>
+    <li><svg aria-hidden="true" style="color:var(--ink2)"><use href="#g-dot"/></svg><div><b>ytmeasure</b><span>A YouTube channel's full upload list with exact counts and dates, without an API key.</span></div></li>
+    <li><svg aria-hidden="true" style="color:var(--ink2)"><use href="#g-dot"/></svg><div><b>LyricsIndex</b><span>About 450 songs by 21 singers, timed to the word. Find a line, cut the clip on word boundaries.</span></div></li>
+    <li><svg aria-hidden="true" style="color:var(--ink2)"><use href="#g-dot"/></svg><div><b>particles</b><span>A singer's photo as a dot field that moves to the song's bass, beats and syllables. About 3 s of render per second of film.</span></div></li>
+    <li><svg aria-hidden="true" style="color:var(--ink2)"><use href="#g-dot"/></svg><div><b>calligraphy</b><span>Arabic shaped with HarfBuzz, every letter and mark adjustable, then re-inked with a broad nib. Image models misspell Arabic.</span></div></li>
+    <li><svg aria-hidden="true" style="color:var(--ink2)"><use href="#g-dot"/></svg><div><b>virtual camera</b><span>A three.js lens checked against Blender: field of view within 0.2 px, depth-of-field blur within 4 px.</span></div></li>
+    <li><svg aria-hidden="true" style="color:var(--ink2)"><use href="#g-dot"/></svg><div><b>dialogue-render</b><span>A turn list in, a finished two-voice vertical film out, captions burnt in per line.</span></div></li>
+  </ul>
+</section>
+
+<!-- TRAIL -->
+<section class="sec" id="trail" aria-labelledby="h-trail">
+  <svg class="mark" aria-hidden="true"><use href="#g-pt"/></svg>
+  <div class="head rv">
+    <p class="label"><span class="n">·</span><span>The trail</span><span>Built to learn from</span></p>
+    <h2 id="h-trail">What the <span class="lc">experiments</span> taught</h2>
+    <svg class="scrib" viewBox="0 0 132 10" aria-hidden="true"><path d="M2 5 C 26 8, 58 3, 86 6 S 120 3, 130 5"/></svg>
+    <p class="lede">Most folders end here. They did their job when they taught me something.</p>
+  </div>
+  <ol class="lessons rv">
+    <li><span>Recording system audio through ffmpeg's macOS input <b>silently drops about 6% of buffers</b> and splices the rest. sox doesn't.</span></li>
+    <li><span>A talking-head loop is better authored than found. The best seam in real footage measured 0.99, against 0.15 for nine in ten neighbouring frames.</span></li>
+    <li><span>DaVinci Resolve's scripting API often <b>reports success when nothing happened</b>. Every visual step now gets checked against a captured frame.</span></li>
+    <li><span>Averaging render passes through alpha blending drifted alpha to 2, and it came out as rainbow noise.</span></li>
+    <li><span>Forced alignment reads sung Arabic well in 8-second chunks and <b>loses it in 30-second ones</b>.</span></li>
+    <li><span>Blender previs to photoreal video: two good frames and a described camera move ($1.03 per 10 s) beat the full render-and-repaint chain.</span></li>
+    <li><span>An A/B design tested on 240 synthetic clips recovered the big planted effects and <b>missed a planted +28%</b>. Small levers need about 1,000 clips.</span></li>
+    <li><span>Suno's upload check flagged a fresh rendering of a public-domain Chopin nocturne. It matches the composition, not only recordings.</span></li>
+  </ol>
+  <p class="sediment" aria-label="Some of the experiment folders">
+    <span>AiNewsAnchor</span><span class="o">Morphideo</span><span>BeatFusion</span><span class="o">JuanReplicate</span><span>meaning_sniper</span><span class="o">lipscope</span><span>video_loop_finder</span><span class="o">HypnoLingo</span><span>whitemagick</span><span class="o">artful_ai</span><span>Tafsir_ai</span><span class="o">VibeMaster</span><span>video-localizer</span><span class="o">PodcastCommentator</span><span>CommentatorAi</span><span class="o">commenterBot</span><span>howdoesitlooklike</span><span class="o">Cancion</span><span>similoop</span><span class="o">vocalfusion</span><span>video-orch</span><span class="o">remoteplay</span><span>Botiful</span><span class="o">HiFi</span><span>Frames</span><span class="o">StyleStack</span><span>CardGame</span><span class="o">GuessMix</span><span>replicate_to_youtube</span><span class="o">dutch-flashcards</span><span>slither</span><span class="o">NaggieNag</span><span>…</span>
+  </p>
+</section>
+
+</main>
+</div>
+
+<footer>
+  <p class="end">Built with Claude Code. Many of the folders here were experiments made to learn from.</p>
+  <p class="small">Numbers read from the project files on 18 Nov 2026. Where a figure is an estimate or an illustration, it says so.</p>
+</footer>
+
+</div>
+
+<script>
+(function(){
+  var d=document.documentElement; d.classList.add('js');
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var rv=[].slice.call(document.querySelectorAll('.rv'));
+  var secs=[].slice.call(document.querySelectorAll('.sec'));
+  if(!('IntersectionObserver' in window)||reduce){
+    rv.forEach(function(e){e.classList.add('in')}); secs.forEach(function(e){e.classList.add('in')});
+  }else{
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px',threshold:0.08});
+    rv.forEach(function(e){io.observe(e)});
+    var io2=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io2.unobserve(e.target)}})},{rootMargin:'0px 0px -30% 0px'});
+    secs.forEach(function(e){io2.observe(e)});
+  }
+  var links={}; [].slice.call(document.querySelectorAll('.map a')).forEach(function(a){links[a.getAttribute('href').slice(1)]=a.parentNode});
+  if('IntersectionObserver' in window){
+    var cur=null;
+    var io3=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var li=links[e.target.id]; if(li&&li!==cur){if(cur)cur.classList.remove('on'); li.classList.add('on'); cur=li;}}})},{rootMargin:'-45% 0px -50% 0px'});
+    secs.forEach(function(s){io3.observe(s)});
+  }
+})();
+</script>
+</body>
+</html>
